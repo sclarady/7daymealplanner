@@ -2,7 +2,7 @@
 
 Pick the food you have, get meal ideas, and plan breakfast, lunch and dinner for the week. It makes the shopping list for you.
 
-Made for Linux Mint. It works without internet and comes with 162 meal ideas, each with a simple recipe.
+Runs on **Linux Mint** (and Ubuntu, Kubuntu and Debian) and **Windows 10 and 11**. It works without internet and comes with 162 meal ideas, each with a simple recipe.
 
 ## What it does
 
@@ -16,13 +16,25 @@ Made for Linux Mint. It works without internet and comes with 162 meal ideas, ea
 
 ## Install
 
+### Linux
+
 1. Download the file ending in `.deb`.
 2. Double-click it and choose **Install**.
 3. Open **7 Day Meal Planner** from the menu.
 
-To update, install the newer `.deb` over the old one. Your plan stays.
-
 To remove it, right-click it in the Mint menu and choose **Uninstall**, or run `sudo apt remove seven-day-meals`.
+
+### Windows
+
+1. Download the file ending in `-Setup.exe` and double-click it.
+2. Windows may say **"Windows protected your PC."** This happens with new programs from small developers. Click **More info**, then **Run anyway**.
+3. Open **7 Day Meal Planner** from the Start menu.
+
+To remove it, open **Settings**, then **Apps**, and uninstall it there.
+
+### Updating
+
+Install the newer version over the old one. Your plan stays.
 
 ## How to use it
 
@@ -41,11 +53,13 @@ To plan just one meal, open **My week** and click an empty spot. Click a meal th
 
 - Recipes are written for 4 people. When you pick another number, the ingredient amounts change but the cooking steps do not. A note on the recipe reminds you.
 - Leaving out a food goes by ingredient names only. **For an allergy, always check the labels too.** Worcestershire sauce, for example, often contains anchovies.
-- Your plan saves by itself in `~/.local/share/seven-day-meals/plan.json`. Copy that file to back it up. To start fresh, close the program and delete it.
+- Your plan saves by itself. To back it up, copy the file below. To start fresh, close the program and delete it.
+  - Linux: `~/.local/share/seven-day-meals/plan.json`
+  - Windows: `%LOCALAPPDATA%\seven-day-meals\plan.json`
 
 ## Add meals to the built-in list
 
-The meals are in `meals.txt`, in the source code. Copy one and change it:
+The meals are in `app/meals.txt`. Copy one and change it:
 
 ```text
 = Tacos | D | hamburger | 20
@@ -69,24 +83,21 @@ Use the same ingredient names as the other meals so the shopping list adds up. T
 It is written in Python 3 with PyQt5.
 
 ```sh
-sudo apt install python3-pyqt5   # needed once
-python3 main.py                  # run without installing
-python3 test_core.py             # run the tests
-./build-deb.sh                   # build the .deb installer
+sudo apt install python3-pyqt5        # needed once (on Windows: pip install PyQt5)
+python3 app/main.py                   # run without installing
+python3 tests/test_core.py            # test the planning rules
+python3 tests/test_ui.py              # click through the window
+sh packaging/linux/build-deb.sh       # build the .deb into the out folder
 ```
 
-| File | What it is |
-| --- | --- |
-| `main.py` | The window |
-| `core.py` | Meal ideas, the week, amounts and the shopping list |
-| `meals.txt` | The meals |
-| `test_core.py` | Tests |
-| `build-deb.sh` | Builds the installer |
-| `icon.svg`, `icon.png` | The icon |
+The Windows installer is built on GitHub. Every push builds and tests both installers, which are then under **Artifacts** on that run in the **Actions** tab. Pushing a tag such as `v1.2.1` also puts them on the Releases page.
 
-There is no Windows version yet.
+| Folder | What is in it |
+| --- | --- |
+| `app` | The program: `main.py` is the window, `core.py` is the planning, `meals.txt` is the meals |
+| `packaging` | What builds the Linux and Windows installers |
+| `tests` | Tests |
 
 ## Contact
 
 Shawn M. Clarady, tuxsync@outlook.com
-# 7daymealplanner
