@@ -25,7 +25,11 @@ jobs:
         timeout-minutes: 5
         env:
           QT_FORCE_STDERR_LOGGING: '1'
-        run: python -u tests/test_ui.py
+        shell: pwsh
+        run: |
+          $env:QT_PLUGIN_PATH = python -c "import PyQt5, os; print(os.path.join(os.path.dirname(PyQt5.__file__), 'Qt5', 'plugins'))"
+          python -u tests/test_ui.py
+          if ($LASTEXITCODE) { exit 1 }
       - name: Build the program
         run: pyinstaller --noconfirm packaging/windows/7daymealplanner.spec
       - name: Build the installer
