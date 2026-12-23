@@ -1,0 +1,1035 @@
+# 7 Day Meal Planner - the meal ideas.
+# To add a meal, copy one and change it. Leave a blank line between meals.
+#   = Name | B, L and/or D | main items | minutes
+#   ingredients, separated by ;
+#   steps, one per line
+# Every meal feeds about 4.
+
+= Bacon and Eggs with Toast | B | bacon, eggs | 20
+8 slice bacon; 8 egg; 8 slice bread; butter; salt and pepper
+Cook the bacon over medium heat until crisp, then drain on a paper towel.
+Wipe out most of the grease and cook the eggs the way everyone likes them.
+Toast and butter the bread, then serve.
+
+= Bacon, Egg and Cheese Biscuits | B | bacon, eggs | 25
+1 can biscuit dough; 8 slice bacon; 6 egg; 1 cup cheddar cheese; 2 tbsp milk; salt and pepper
+Bake the biscuits as the can says.
+Cook the bacon until crisp.
+Beat the eggs with the milk and scramble them until fully set.
+Split the biscuits and fill with egg, bacon and cheese.
+
+= Bacon Pancakes | B | bacon | 25
+8 slice bacon; 2 cup pancake mix; 1.5 cup milk; 1 egg; butter; syrup
+Cook the bacon until crisp, then crumble it.
+Mix the pancake mix, milk and egg. Stir in the bacon.
+Cook 1/4 cup at a time on a buttered pan, flipping when bubbles form.
+Serve with syrup.
+
+= Bacon Potato Hash | BD | bacon, eggs | 35
+8 slice bacon; 4 potato; 1 onion; 1 bell pepper; 4 egg; salt and pepper
+Cook the bacon, then set it aside and keep 2 tablespoons of grease in the pan.
+Dice the potatoes small and fry them 15 minutes, turning now and then.
+Add the chopped onion and pepper and cook until soft.
+Crack the eggs on top, cover, and cook until set. Crumble the bacon over it.
+
+= Sausage Gravy and Biscuits | B | sausage | 25
+1 lb breakfast sausage; 1 can biscuit dough; 3 cup milk; .25 cup flour; salt and pepper
+Bake the biscuits as the can says.
+Brown the sausage until no pink is left. Do not drain it.
+Stir in the flour for 1 minute, then slowly stir in the milk.
+Simmer until thick, add plenty of pepper, and spoon over the biscuits.
+
+= Sausage Breakfast Casserole | B | sausage, eggs | 60
+1 lb breakfast sausage; 6 slice bread; 8 egg; 2 cup milk; 2 cup cheddar cheese; salt and pepper
+Heat the oven to 350°F and grease a 9x13 pan.
+Brown the sausage and drain it. Cube the bread and spread both in the pan.
+Beat the eggs and milk and pour over. Top with the cheese.
+Bake 45 minutes, until the center is set and reads 160°F.
+
+= Sausage Breakfast Burritos | B | sausage, eggs | 20
+.5 lb breakfast sausage; 6 egg; 4 flour tortilla; 1 cup cheddar cheese; .5 cup salsa
+Brown the sausage and drain it.
+Add the beaten eggs and stir until fully set.
+Spoon onto warm tortillas, add cheese and salsa, and roll up.
+
+= Sausage Pancake Roll-Ups | B | sausage | 25
+8 oz breakfast sausage; 2 cup pancake mix; 1.5 cup milk; 1 egg; syrup
+Shape the sausage into 8 thin links and cook them to 160°F.
+Mix the pancake mix, milk and egg and make 8 pancakes.
+Roll each pancake around a link and serve with syrup.
+
+= Ham and Cheese Omelet | B | ham, eggs | 15
+8 egg; 1 cup ham; 1 cup cheddar cheese; .25 cup milk; butter; salt and pepper
+Beat the eggs with the milk, salt and pepper.
+Melt butter in a pan and pour in a quarter of the eggs.
+When nearly set, add ham and cheese, fold, and cook until set through.
+Repeat for the other three.
+
+= Ham and Egg Breakfast Cups | B | ham, eggs | 30
+12 slice ham; 12 egg; 1 cup cheddar cheese; salt and pepper
+Heat the oven to 375°F and grease a 12-cup muffin tin.
+Press a slice of ham into each cup and crack in an egg.
+Top with cheese and bake about 18 minutes, until the eggs are set.
+
+= Ham and Hash Brown Bake | B | ham, eggs | 65
+1 bag frozen hash browns; 2 cup ham; 6 egg; 1 cup milk; 2 cup cheddar cheese; salt and pepper
+Heat the oven to 350°F and grease a 9x13 pan.
+Spread the hash browns in the pan and add the diced ham and cheese.
+Beat the eggs and milk and pour over the top.
+Bake 55 minutes, until the center reads 160°F.
+
+= Ham and Cheese Breakfast Quesadillas | B | ham, eggs | 20
+4 flour tortilla; 4 egg; 1 cup ham; 1.5 cup cheddar cheese; butter
+Scramble the eggs until fully set.
+Fill half of each tortilla with egg, ham and cheese, then fold.
+Brown in a buttered pan 2 to 3 minutes a side.
+
+= Steak and Eggs | B | beef, eggs | 25
+1.5 lb steak; 8 egg; 2 tbsp butter; 4 slice bread; oil; salt and pepper
+Season the steak and sear it in a hot oiled pan, 4 to 5 minutes a side, to at least 145°F.
+Rest the steak 5 minutes, then slice it.
+Cook the eggs in butter and serve with steak and toast.
+
+= Roast Beef Hash and Eggs | B | beef, eggs | 30
+2 cup sliced roast beef; 4 potato; 1 onion; 4 egg; oil; salt and pepper
+Dice the potatoes and fry in oil 15 minutes, until golden.
+Add the chopped onion and beef and cook until the edges crisp.
+Fry the eggs and serve them on top.
+
+= Hamburger Breakfast Skillet | B | hamburger, eggs | 35
+1 lb ground beef; 3 potato; 1 onion; 6 egg; 1 cup cheddar cheese; oil; salt and pepper
+Dice the potatoes and fry in oil 15 minutes.
+Add the beef and onion and cook until no pink is left. Drain.
+Stir in the beaten eggs until set, then melt the cheese on top.
+
+= Hamburger Breakfast Tacos | B | hamburger, eggs | 20
+.5 lb ground beef; 6 egg; 8 flour tortilla; 1 cup cheddar cheese; .5 cup salsa; chili powder; salt and pepper
+Brown the beef with a little chili powder until no pink is left. Drain.
+Add the beaten eggs and stir until set.
+Fill warm tortillas and top with cheese and salsa.
+
+= Turkey Sausage Patties and Eggs | B | turkey, eggs | 25
+1 lb ground turkey; 8 egg; 1 tbsp brown sugar; garlic powder; paprika; oil; salt and pepper
+Mix the turkey with the brown sugar, 1 teaspoon each garlic powder and paprika, salt and pepper.
+Shape into 8 patties and fry in oil to 165°F, about 4 minutes a side.
+Cook the eggs and serve together.
+
+= Turkey and Cheese Bagels | B | turkey, eggs | 15
+4 bagel; 8 slice sliced turkey; 4 egg; 4 slice Swiss cheese; butter
+Toast and butter the bagels.
+Fry the eggs until set and warm the turkey in the same pan.
+Stack turkey, egg and cheese on the bagels.
+
+= Turkey Veggie Scramble | B | turkey, eggs | 15
+8 egg; 1 cup cooked turkey; 1 bell pepper; 1 tomato; 1 cup cheddar cheese; butter; salt and pepper
+Cook the chopped pepper in butter until soft.
+Add the turkey and heat through.
+Add the beaten eggs and stir until set, then top with tomato and cheese.
+
+= Chicken and Waffles | B | chicken | 35
+1 lb chicken breast; 8 frozen waffle; 1 cup flour; 2 egg; 1 tsp paprika; oil; syrup; salt and pepper
+Cut the chicken into strips. Dip in beaten egg, then in flour mixed with paprika, salt and pepper.
+Fry in 1/2 inch of oil, 4 to 5 minutes a side, to 165°F.
+Toast the waffles and serve with chicken and syrup.
+
+= Chicken Breakfast Burritos | B | chicken, eggs | 20
+2 cup cooked chicken; 6 egg; 4 flour tortilla; 1 cup cheddar cheese; .5 cup salsa; butter
+Warm the chicken in butter.
+Add the beaten eggs and stir until set.
+Roll up in tortillas with cheese and salsa.
+
+= Pork Chops and Eggs | B | pork, eggs | 25
+4 pork chop; 8 egg; 4 slice bread; butter; garlic powder; oil; salt and pepper
+Season the chops with garlic powder, salt and pepper.
+Fry in oil 4 to 5 minutes a side to 145°F, then rest 3 minutes.
+Cook the eggs in butter and serve with toast.
+
+= Pulled Pork Breakfast Hash | B | pork, eggs | 30
+2 cup pulled pork; 4 potato; 1 onion; 4 egg; oil; salt and pepper
+Dice the potatoes and fry in oil 15 minutes.
+Add the onion and pork and cook until the edges crisp.
+Top with fried eggs.
+
+= Salmon and Cream Cheese Bagels | B | fish | 20
+4 bagel; 1 lb salmon fillet; 4 oz cream cheese; 1 tomato; 1 lemon; oil; salt and pepper
+Season the salmon and bake at 400°F for 12 to 15 minutes, to 145°F. Let it cool a little.
+Toast the bagels and spread with cream cheese.
+Flake the salmon on top with sliced tomato and a squeeze of lemon.
+
+= Tuna and Egg Toast | B | fish, eggs | 15
+2 can tuna; 4 egg; 4 slice bread; 3 tbsp mayonnaise; 1 tomato; salt and pepper
+Drain the tuna and mix it with the mayonnaise.
+Toast the bread and fry the eggs until set.
+Top the toast with tuna, tomato and an egg.
+
+= Shrimp and Grits | BD | shrimp | 30
+1 lb shrimp; 1 cup grits; 1 cup cheddar cheese; 4 slice bacon; 1 lemon; garlic powder; butter; salt and pepper
+Cook the grits as the package says, then stir in butter and cheese.
+Cook the bacon until crisp and set it aside.
+Cook the peeled shrimp in the grease 2 to 3 minutes a side, until pink and firm.
+Serve over the grits with bacon and lemon.
+
+= Shrimp Omelet | B | shrimp, eggs | 20
+.5 lb shrimp; 8 egg; 1 bell pepper; 1 cup mozzarella cheese; butter; salt and pepper
+Cook the shrimp and chopped pepper in butter until the shrimp are pink and firm. Set aside.
+Pour in a quarter of the beaten eggs for each omelet.
+When nearly set, add shrimp and cheese, fold, and finish cooking.
+
+= Black Bean Breakfast Tacos | B | beans, eggs, meatless | 15
+1 can black beans; 6 egg; 8 corn tortilla; 1 cup cheddar cheese; .5 cup salsa; butter
+Drain and warm the beans.
+Scramble the eggs in butter until set.
+Fill warm tortillas with beans, eggs, cheese and salsa.
+
+= Huevos Rancheros | B | beans, eggs, meatless | 20
+1 can refried beans; 8 egg; 8 corn tortilla; 1 cup salsa; 1 cup cheddar cheese; oil
+Warm the beans, and warm the salsa in another pan.
+Crisp the tortillas in a little oil and spread with beans.
+Fry the eggs until set, then top with salsa and cheese.
+
+= Beans on Toast with Egg | B | beans, eggs, meatless | 15
+1 can baked beans; 4 slice bread; 4 egg; 1 cup cheddar cheese; butter
+Warm the beans.
+Toast and butter the bread, and fry the eggs until set.
+Spoon beans over the toast, then add cheese and an egg.
+
+= Scrambled Eggs and Cheese Toast | B | eggs, meatless | 10
+8 egg; .25 cup milk; 4 slice bread; 1 cup cheddar cheese; butter; salt and pepper
+Top the bread with half the cheese and broil until melted, watching closely.
+Beat the eggs with milk, salt and pepper.
+Scramble in butter over medium-low heat until set, then stir in the rest of the cheese.
+
+= Veggie Omelet | B | eggs, meatless | 20
+8 egg; 1 bell pepper; 1 onion; 1 cup mushrooms; 1 cup mozzarella cheese; butter; salt and pepper
+Cook the chopped vegetables in butter until soft, then set aside.
+Pour in a quarter of the beaten eggs for each omelet.
+Add vegetables and cheese, fold, and cook until set.
+
+= Egg and Cheese English Muffins | B | eggs, meatless | 15
+4 English muffin; 4 egg; 4 slice American cheese; butter
+Toast and butter the muffins.
+Fry the eggs, breaking the yolks, until set.
+Stack egg and cheese in each muffin.
+
+= French Toast | B | eggs, meatless | 20
+8 slice bread; 4 egg; 1 cup milk; cinnamon; vanilla; butter; syrup
+Beat the eggs, milk, a teaspoon of cinnamon and a splash of vanilla.
+Dip the bread and let the extra drip off.
+Cook in butter until golden on both sides and set in the middle. Serve with syrup.
+
+= Fluffy Pancakes | B | meatless | 20
+2 cup pancake mix; 1.5 cup milk; 1 egg; butter; syrup
+Mix the pancake mix, milk and egg. A few lumps are fine.
+Cook 1/4 cup at a time on a buttered pan, flipping when bubbles form.
+Serve with butter and syrup.
+
+= Apple Cinnamon Oatmeal | B | meatless | 15
+2 cup oatmeal; 3.5 cup milk; 2 apple; brown sugar; cinnamon
+Bring the milk and chopped apples to a gentle simmer.
+Stir in the oats and cook 5 minutes, until thick.
+Sweeten with brown sugar and cinnamon.
+
+= Yogurt Fruit Parfaits | B | meatless | 5
+3 cup yogurt; 2 cup strawberries; 1 banana; 1 cup granola; honey
+Slice the fruit.
+Layer yogurt, fruit and granola in 4 glasses.
+Drizzle with a little honey.
+
+= Peanut Butter Banana Toast | B | meatless | 5
+8 slice bread; .5 cup peanut butter; 2 banana; honey
+Toast the bread and spread with peanut butter.
+Top with sliced banana and a drizzle of honey.
+
+= Classic Cheeseburgers | LD | hamburger | 25
+1.5 lb ground beef; 4 hamburger bun; 4 slice American cheese; 1 tomato; .5 head lettuce; ketchup; mustard; salt and pepper
+Shape the beef into 4 patties, a bit wider than the buns, and season them.
+Cook 4 to 5 minutes a side, to 160°F in the middle.
+Melt the cheese on top for the last minute.
+Serve on buns with lettuce, tomato, ketchup and mustard.
+
+= Sloppy Joes | LD | hamburger | 25
+1 lb ground beef; 1 onion; 1 can tomato sauce; .25 cup ketchup; 1 tbsp brown sugar; 1 tbsp Worcestershire sauce; 4 hamburger bun
+Brown the beef with the chopped onion until no pink is left. Drain.
+Stir in everything else but the buns.
+Simmer 10 minutes, until thick, and spoon onto buns.
+
+= Patty Melts | L | hamburger | 25
+1 lb ground beef; 8 slice bread; 8 slice Swiss cheese; 1 onion; butter; salt and pepper
+Cook the sliced onion in butter until soft and brown, then set aside.
+Shape 4 thin patties and cook to 160°F.
+Build sandwiches with cheese, patty, onion and cheese.
+Butter the outsides and grill until golden.
+
+= Cheeseburger Quesadillas | L | hamburger | 20
+1 lb ground beef; 4 flour tortilla; 2 cup cheddar cheese; ketchup; mustard; salt and pepper
+Brown the beef until no pink is left. Drain and season.
+Stir in a squeeze each of ketchup and mustard.
+Fill half of each tortilla with beef and cheese, fold, and brown both sides.
+
+= Hamburger Vegetable Soup | LD | hamburger | 40
+1 lb ground beef; 1 onion; 3 potato; 3 carrot; 1 can diced tomatoes; 4 cup beef broth; 1 cup corn; Italian seasoning; salt and pepper
+Brown the beef and chopped onion until no pink is left. Drain.
+Add the diced potatoes, carrots, tomatoes, broth and 1 teaspoon Italian seasoning.
+Simmer 20 minutes, until the potatoes are tender.
+Add the corn and cook 5 more minutes.
+
+= Taco Salad | L | hamburger | 20
+1 lb ground beef; 1 pkg taco seasoning; 1 head lettuce; 2 tomato; 1 cup cheddar cheese; 1 bag tortilla chips; .5 cup salsa; .5 cup sour cream
+Brown the beef until no pink is left. Drain.
+Add the taco seasoning with the water the packet calls for and simmer 5 minutes.
+Pile over lettuce, tomato and crushed chips. Top with cheese, salsa and sour cream.
+
+= Tacos | D | hamburger | 20
+1 lb ground beef; 1 pkg taco seasoning; 8 corn tortilla; .5 head lettuce; 1 tomato; 1 cup cheddar cheese; .5 cup sour cream
+Brown the beef until no pink is left. Drain.
+Add the taco seasoning with the water the packet calls for and simmer 5 minutes.
+Warm the tortillas and fill with beef and toppings.
+
+= Spaghetti with Meat Sauce | D | hamburger | 30
+1 lb ground beef; 1 onion; 1 jar spaghetti sauce; 1 lb spaghetti; .5 cup parmesan cheese; garlic powder
+Brown the beef with the chopped onion until no pink is left. Drain.
+Add the sauce and a little garlic powder and simmer 15 minutes.
+Cook and drain the spaghetti, then top with sauce and parmesan.
+
+= Meatloaf and Mashed Potatoes | D | hamburger | 80
+1.5 lb ground beef; 2 slice bread; 1 egg; 1 onion; .5 cup ketchup; 6 potato; .5 cup milk; butter; salt and pepper
+Heat the oven to 350°F. Crumble the bread and mix with the beef, egg, chopped onion, salt, pepper and half the ketchup.
+Shape into a loaf and spread the rest of the ketchup on top.
+Bake about 1 hour, to 160°F in the center, then rest 10 minutes.
+Boil the peeled potatoes until tender and mash with milk and butter.
+
+= Shepherd's Pie with Hamburger | D | hamburger | 55
+1 lb ground beef; 1 onion; 2 cup frozen mixed vegetables; 1 cup beef broth; 2 tbsp flour; 5 potato; .5 cup milk; butter; salt and pepper
+Boil the peeled potatoes until tender, then mash with milk and butter.
+Brown the beef and onion until no pink is left. Drain, then stir in the flour, broth and vegetables and simmer until thick.
+Spread in a baking dish and cover with the potatoes.
+Bake at 400°F for 25 minutes, until golden.
+
+= One-Pan Cheeseburger Macaroni | D | hamburger | 30
+1 lb ground beef; 2 cup elbow macaroni; 2 cup beef broth; 1.5 cup milk; 2 cup cheddar cheese; paprika; garlic powder; salt and pepper
+Brown the beef until no pink is left. Drain.
+Add the macaroni, broth, milk and 1 teaspoon each paprika and garlic powder.
+Cover and simmer 12 minutes, stirring often, until the pasta is tender.
+Take off the heat and stir in the cheese.
+
+= Tater Tot Casserole | D | hamburger | 60
+1 lb ground beef; 1 onion; 1 can cream of mushroom soup; 2 cup green beans; 1 bag tater tots; 1.5 cup cheddar cheese
+Heat the oven to 375°F. Brown the beef and chopped onion until no pink is left. Drain.
+Stir in the soup and green beans and spread in a 9x13 pan.
+Top with cheese and the tater tots.
+Bake 40 to 45 minutes, until brown and bubbling.
+
+= Stuffed Peppers | D | hamburger | 65
+4 bell pepper; 1 lb ground beef; 1 cup rice; 1 onion; 1 can tomato sauce; 1 cup mozzarella cheese; Italian seasoning; salt and pepper
+Cook the rice. Heat the oven to 375°F.
+Brown the beef and chopped onion until no pink is left. Drain, then stir in the rice, half the sauce and seasoning.
+Cut the tops off the peppers, clean them out and fill them.
+Pour the rest of the sauce over, cover and bake 35 minutes. Add cheese and bake 10 more.
+
+= Chili | LD | hamburger, beans | 45
+1 lb ground beef; 1 onion; 2 can kidney beans; 1 can diced tomatoes; 1 can tomato sauce; 2 tbsp chili powder; 1 tsp cumin; salt and pepper
+Brown the beef and chopped onion until no pink is left. Drain.
+Drain and rinse the beans and add them with everything else.
+Simmer 30 minutes, stirring now and then.
+
+= Salisbury Steak | D | hamburger | 40
+1.5 lb ground beef; 1 slice bread; 1 egg; 1 onion; 1 cup mushrooms; 2 cup beef broth; 2 tbsp flour; oil; Worcestershire sauce; salt and pepper
+Mix the beef, crumbled bread, egg, salt and pepper. Shape into 4 oval patties and brown in oil.
+Take them out and cook the sliced onion and mushrooms in the pan.
+Stir in the flour, then the broth and a splash of Worcestershire.
+Put the patties back and simmer 12 to 15 minutes, to 160°F.
+
+= Chicken Salad Sandwiches | L | chicken | 15
+2 cup cooked chicken; .33 cup mayonnaise; 2 stalk celery; 8 slice bread; 4 leaf lettuce; salt and pepper
+Chop the chicken and celery.
+Mix with the mayonnaise, salt and pepper.
+Serve on bread with lettuce.
+
+= Chicken Caesar Wraps | L | chicken | 15
+2 cup cooked chicken; 4 flour tortilla; 1 head lettuce; .5 cup Caesar dressing; .5 cup parmesan cheese
+Chop the lettuce and toss it with the dressing and parmesan.
+Add the chicken.
+Divide between the tortillas and roll up.
+
+= Chicken Quesadillas | LD | chicken | 20
+2 cup cooked chicken; 4 flour tortilla; 2 cup cheddar cheese; 1 bell pepper; .5 cup salsa; .5 cup sour cream; oil
+Cook the chopped pepper in a little oil until soft, then warm the chicken with it.
+Fill half of each tortilla with chicken and cheese and fold.
+Brown both sides, then cut up and serve with salsa and sour cream.
+
+= Chicken Noodle Soup | LD | chicken | 35
+1 lb chicken breast; 8 cup chicken broth; 3 carrot; 3 stalk celery; 1 onion; 8 oz egg noodles; salt and pepper
+Simmer the chicken in the broth 15 to 20 minutes, to 165°F. Take it out and shred it.
+Add the chopped carrots, celery and onion to the pot and cook 10 minutes.
+Add the noodles and cook until tender.
+Put the chicken back and season.
+
+= BBQ Chicken Sandwiches | L | chicken | 15
+3 cup cooked chicken; .75 cup BBQ sauce; 4 hamburger bun; 2 cup coleslaw mix; .25 cup mayonnaise
+Warm the chicken with the BBQ sauce until steaming.
+Mix the coleslaw mix with the mayonnaise.
+Pile chicken and slaw on the buns.
+
+= Baked Chicken and Potatoes | D | chicken | 60
+2.5 lb chicken thigh; 5 potato; 3 carrot; 2 tbsp oil; garlic powder; paprika; salt and pepper
+Heat the oven to 425°F. Cut the potatoes and carrots into chunks.
+Toss the vegetables with half the oil and seasoning in a big pan.
+Rub the chicken with the rest and set it on top.
+Bake 40 to 45 minutes, until the chicken reads 165°F.
+
+= Chicken Alfredo | D | chicken | 30
+1 lb chicken breast; 1 lb penne pasta; 1 jar Alfredo sauce; 2 cup broccoli; .5 cup parmesan cheese; oil; garlic powder; salt and pepper
+Cook the pasta, adding the broccoli for the last 3 minutes. Drain.
+Cut up the chicken, season it, and cook in oil to 165°F, about 8 minutes.
+Add the sauce and warm it, then stir in the pasta, broccoli and parmesan.
+
+= Chicken Stir-Fry | D | chicken | 30
+1 lb chicken breast; 1.5 cup rice; 2 cup broccoli; 1 bell pepper; 2 carrot; .33 cup soy sauce; 2 tbsp honey; 1 tbsp cornstarch; garlic powder; oil
+Cook the rice.
+Mix the soy sauce, honey, cornstarch, a little garlic powder and 1/2 cup water.
+Cook the sliced chicken in hot oil to 165°F, then take it out.
+Cook the vegetables 5 minutes, put the chicken back, add the sauce and stir until thick.
+
+= Chicken Pot Pie | D | chicken | 60
+3 cup cooked chicken; 2 cup frozen mixed vegetables; 1 can cream of chicken soup; .5 cup milk; 2 pie crust; salt and pepper
+Heat the oven to 400°F and line a pie pan with one crust.
+Mix the chicken, vegetables, soup and milk and pour it in.
+Cover with the other crust, seal the edges and cut a few slits.
+Bake 40 to 45 minutes, until golden and bubbling.
+
+= Chicken Parmesan | D | chicken | 45
+1.5 lb chicken breast; 2 egg; 1.5 cup breadcrumbs; 1 jar spaghetti sauce; 1.5 cup mozzarella cheese; .5 cup parmesan cheese; .5 lb spaghetti; oil
+Heat the oven to 400°F. Pound or slice the chicken thin.
+Dip in beaten egg, then in the breadcrumbs mixed with parmesan. Brown in oil.
+Lay in a baking dish and top with sauce and mozzarella.
+Bake 20 minutes, to 165°F, and serve over spaghetti.
+
+= Chicken and Rice Bake | D | chicken | 65
+1.5 lb chicken breast; 1.5 cup rice; 1 can cream of chicken soup; 2.5 cup chicken broth; 2 cup broccoli; 1 cup cheddar cheese; garlic powder; salt and pepper
+Heat the oven to 375°F.
+Stir the uncooked rice, soup and broth together in a 9x13 pan.
+Lay the seasoned chicken on top, cover tightly with foil and bake 45 minutes.
+Add the broccoli and cheese and bake uncovered 10 minutes, until the chicken reads 165°F.
+
+= Chicken Fajitas | D | chicken | 30
+1.5 lb chicken breast; 2 bell pepper; 1 onion; 8 flour tortilla; .5 cup sour cream; .5 cup salsa; chili powder; cumin; oil; salt and pepper
+Slice the chicken, peppers and onion into strips.
+Season the chicken with 1 tablespoon chili powder and 1 teaspoon cumin. Cook in hot oil to 165°F, then take it out.
+Cook the peppers and onion until soft.
+Serve in warm tortillas with sour cream and salsa.
+
+= Crispy Oven Drumsticks | D | chicken | 55
+3 lb chicken drumstick; 1 cup breadcrumbs; 2 tbsp oil; 3 cup green beans; paprika; garlic powder; salt and pepper
+Heat the oven to 425°F.
+Rub the drumsticks with oil. Coat in breadcrumbs mixed with paprika, garlic powder, salt and pepper.
+Bake 40 to 45 minutes, turning once, to 165°F.
+Steam the green beans and serve alongside.
+
+= Turkey Club Sandwiches | L | turkey, bacon | 20
+12 slice bread; 12 slice sliced turkey; 8 slice bacon; 2 tomato; 8 leaf lettuce; mayonnaise
+Cook the bacon until crisp. Toast the bread.
+Spread mayonnaise on the toast.
+Stack three slices of toast per sandwich with turkey, bacon, lettuce and tomato between.
+
+= Turkey and Swiss Wraps | L | turkey | 10
+12 slice sliced turkey; 4 flour tortilla; 4 slice Swiss cheese; 1 tomato; 4 leaf lettuce; mustard; mayonnaise
+Spread the tortillas with mustard and mayonnaise.
+Layer on turkey, cheese, lettuce and sliced tomato.
+Roll up tight and cut in half.
+
+= Hot Turkey Melts | L | turkey | 15
+8 slice bread; 12 slice sliced turkey; 8 slice Swiss cheese; 1 tomato; butter
+Build sandwiches with cheese, turkey, tomato and cheese.
+Butter the outsides.
+Grill over medium heat until golden and melted, about 3 minutes a side.
+
+= Turkey Noodle Soup | LD | turkey | 30
+3 cup cooked turkey; 8 cup chicken broth; 3 carrot; 3 stalk celery; 1 onion; 8 oz egg noodles; salt and pepper
+Simmer the chopped carrots, celery and onion in the broth 10 minutes.
+Add the noodles and cook until tender.
+Stir in the turkey and heat until steaming.
+
+= Turkey Burgers | LD | turkey | 25
+1.5 lb ground turkey; 4 hamburger bun; 4 slice Swiss cheese; 1 tomato; 4 leaf lettuce; 1 tbsp Worcestershire sauce; garlic powder; oil; salt and pepper
+Mix the turkey with the Worcestershire, garlic powder, salt and pepper. Shape 4 patties.
+Cook in oil 5 to 6 minutes a side, to 165°F.
+Add the cheese for the last minute and serve on buns.
+
+= Turkey Tacos | D | turkey | 20
+1 lb ground turkey; 1 pkg taco seasoning; 8 corn tortilla; .5 head lettuce; 1 tomato; 1 cup cheddar cheese; .5 cup salsa; oil
+Brown the turkey in a little oil until no pink is left.
+Add the taco seasoning with the water the packet calls for and simmer 5 minutes.
+Serve in warm tortillas with the toppings.
+
+= Turkey Chili | LD | turkey, beans | 45
+1 lb ground turkey; 1 onion; 1 bell pepper; 2 can white beans; 1 can diced tomatoes; 2 cup chicken broth; 2 tbsp chili powder; cumin; oil; salt and pepper
+Brown the turkey, chopped onion and pepper in oil until no pink is left.
+Drain and rinse the beans and add them with everything else.
+Simmer 30 minutes.
+
+= Turkey Meatballs and Spaghetti | D | turkey | 40
+1 lb ground turkey; .5 cup breadcrumbs; 1 egg; .5 cup parmesan cheese; 1 jar spaghetti sauce; 1 lb spaghetti; Italian seasoning; salt and pepper
+Heat the oven to 400°F. Mix the turkey, breadcrumbs, egg, half the parmesan and seasoning.
+Roll into 16 balls and bake 18 to 20 minutes, to 165°F.
+Warm the sauce with the meatballs and serve over spaghetti.
+
+= Turkey Tetrazzini | D | turkey | 50
+3 cup cooked turkey; 12 oz spaghetti; 1 cup mushrooms; 1 can cream of mushroom soup; 1 cup milk; 1 cup peas; 1.5 cup mozzarella cheese; butter
+Heat the oven to 375°F. Cook and drain the spaghetti.
+Cook the sliced mushrooms in butter, then stir in the soup, milk, peas and turkey.
+Mix with the spaghetti in a 9x13 pan and top with cheese.
+Bake 25 to 30 minutes, until bubbling.
+
+= Roast Turkey Breast Dinner | D | turkey | 100
+3 lb turkey breast; 5 potato; 3 cup green beans; .5 cup milk; 1 jar turkey gravy; butter; garlic powder; paprika; salt and pepper
+Heat the oven to 350°F. Rub the turkey with butter and seasoning.
+Roast about 20 to 25 minutes a pound, until the thickest part reads 165°F. Rest 10 minutes.
+Boil the potatoes until tender and mash with milk and butter.
+Steam the green beans, warm the gravy and serve.
+
+= Turkey Stuffing Casserole | D | turkey | 45
+3 cup cooked turkey; 1 box stuffing mix; 1 can cream of chicken soup; .5 cup milk; 3 cup green beans; butter
+Heat the oven to 375°F. Make the stuffing as the box says.
+Mix the turkey, soup, milk and green beans in a baking dish.
+Spread the stuffing on top.
+Bake 30 minutes, until hot and golden.
+
+= Philly Cheesesteaks | LD | beef | 25
+1.5 lb steak; 1 bell pepper; 1 onion; 4 hoagie roll; 8 slice Swiss cheese; oil; salt and pepper
+Slice the steak very thin.
+Cook the sliced pepper and onion in oil until soft, then set aside.
+Cook the steak in a hot pan until no pink is left, 3 to 4 minutes.
+Mix it all, melt the cheese on top and fill the rolls.
+
+= Roast Beef Sandwiches | L | beef | 10
+12 slice sliced roast beef; 8 slice bread; 4 slice Swiss cheese; 1 tomato; 4 leaf lettuce; mustard; mayonnaise
+Spread the bread with mustard and mayonnaise.
+Layer on beef, cheese, tomato and lettuce.
+
+= French Dip Sandwiches | L | beef | 20
+1 lb sliced roast beef; 4 hoagie roll; 4 slice Swiss cheese; 2 cup beef broth; Worcestershire sauce; butter
+Simmer the broth with a splash of Worcestershire.
+Warm the beef in the broth for 2 minutes.
+Butter and toast the rolls, fill with beef and cheese, and serve the broth for dipping.
+
+= Steak Salad | L | beef | 25
+1 lb steak; 1 head lettuce; 2 tomato; 1 cup cheddar cheese; .5 cup ranch dressing; oil; salt and pepper
+Season the steak and cook in a hot oiled pan 4 to 5 minutes a side, to at least 145°F.
+Rest it 5 minutes and slice thin.
+Serve over lettuce and tomato with cheese and dressing.
+
+= Pot Roast | D | beef | 240
+3 lb beef roast; 5 potato; 5 carrot; 1 onion; 3 cup beef broth; 2 tbsp flour; oil; garlic powder; salt and pepper
+Heat the oven to 325°F. Season the roast and brown it all over in oil.
+Put it in a heavy pot with the broth and onion, cover and bake 2 hours.
+Add the potatoes and carrots and bake 1 to 1 1/2 hours more, until the beef pulls apart.
+Mix the flour with a little cold water and stir into the juices to make gravy.
+
+= Beef Stew | D | beef | 120
+2 lb stew beef; 4 potato; 4 carrot; 1 onion; 4 cup beef broth; .25 cup flour; 1 can tomato sauce; oil; salt and pepper
+Toss the beef in the flour, salt and pepper, and brown it in oil.
+Add the onion, broth and tomato sauce. Cover and simmer 1 hour.
+Add the potatoes and carrots and simmer 40 minutes more, until everything is tender.
+
+= Beef and Broccoli | D | beef | 30
+1.5 lb steak; 4 cup broccoli; 1.5 cup rice; .33 cup soy sauce; 2 tbsp brown sugar; 2 tbsp cornstarch; garlic powder; oil
+Cook the rice.
+Slice the steak thin and toss with half the cornstarch. Cook in hot oil until no pink is left, then take it out.
+Cook the broccoli with a splash of water 3 to 4 minutes.
+Add the soy sauce, sugar, a little garlic powder, the rest of the cornstarch and 1/2 cup water. Stir until thick, then add the beef.
+
+= Steak and Baked Potatoes | D | beef | 65
+2 lb steak; 4 potato; 4 cup broccoli; .5 cup sour cream; butter; oil; salt and pepper
+Prick the potatoes and bake at 400°F about 1 hour, until soft.
+Season the steak and sear in a hot oiled pan 4 to 5 minutes a side, to at least 145°F. Rest 5 minutes.
+Steam the broccoli and serve with butter and sour cream.
+
+= Beef Stroganoff | D | beef | 35
+1.5 lb steak; 2 cup mushrooms; 1 onion; 12 oz egg noodles; 2 cup beef broth; 2 tbsp flour; 1 cup sour cream; butter; salt and pepper
+Cook the noodles.
+Slice the steak thin and cook in butter until no pink is left. Take it out.
+Cook the mushrooms and onion until soft, stir in the flour, then the broth, and simmer until thick.
+Turn the heat to low, stir in the sour cream and beef, and serve over the noodles.
+
+= Steak Fajitas | D | beef | 30
+1.5 lb steak; 2 bell pepper; 1 onion; 8 flour tortilla; .5 cup sour cream; .5 cup salsa; chili powder; cumin; oil; salt and pepper
+Slice the steak, peppers and onion into strips. Season the steak with chili powder, cumin, salt and pepper.
+Cook the steak in hot oil until no pink is left, then take it out.
+Cook the peppers and onion until soft.
+Serve in warm tortillas with sour cream and salsa.
+
+= Pulled Pork Sandwiches | LD | pork | 20
+3 cup pulled pork; .75 cup BBQ sauce; 4 hamburger bun; 2 cup coleslaw mix; .25 cup mayonnaise
+Warm the pork with the BBQ sauce until steaming.
+Mix the coleslaw mix with the mayonnaise.
+Pile onto the buns.
+
+= Pork Fried Rice | LD | pork, eggs | 30
+2 cup pulled pork; 1.5 cup rice; 1 cup peas; 2 carrot; 3 egg; 3 tbsp soy sauce; oil
+Cook the rice and let it cool a bit.
+Scramble the eggs in oil until set, then take them out.
+Cook the diced carrots and peas 4 minutes, then add the pork and rice and fry until hot.
+Stir in the soy sauce and eggs.
+
+= Breaded Pork Sandwiches | L | pork | 30
+1 lb pork tenderloin; 1 cup breadcrumbs; 2 egg; 4 hamburger bun; 4 leaf lettuce; mayonnaise; oil; salt and pepper
+Cut the pork in 4 pieces and pound them thin.
+Dip in beaten egg, then in breadcrumbs.
+Fry in oil 3 to 4 minutes a side, to 145°F, then rest 3 minutes.
+Serve on buns with lettuce and mayonnaise.
+
+= Pork Quesadillas | L | pork | 20
+2 cup pulled pork; 4 flour tortilla; 2 cup cheddar cheese; .5 cup salsa; oil
+Warm the pork.
+Fill half of each tortilla with pork and cheese, then fold.
+Brown both sides and serve with salsa.
+
+= Pork Chops with Apples | D | pork | 35
+4 pork chop; 3 apple; 1 onion; 1.5 cup rice; 2 tbsp brown sugar; cinnamon; butter; salt and pepper
+Cook the rice.
+Season the chops and brown in butter 4 to 5 minutes a side, to 145°F. Set aside to rest.
+Cook the sliced apples and onion with the sugar and a little cinnamon until soft.
+Spoon over the chops.
+
+= Smothered Pork Chops | D | pork | 45
+4 pork chop; 1 onion; 1 cup mushrooms; 2 cup chicken broth; 3 tbsp flour; 5 potato; .5 cup milk; butter; oil; salt and pepper
+Season and flour the chops and brown them in oil. Take them out.
+Cook the onion and mushrooms, stir in the leftover flour, then the broth, and simmer until thick.
+Put the chops back and simmer 10 to 15 minutes, to at least 145°F.
+Boil and mash the potatoes with milk and butter, and serve with the gravy.
+
+= Slow Cooker Pulled Pork | D | pork | 510
+4 lb pork roast; 1 cup BBQ sauce; 1 onion; .5 cup chicken broth; 8 hamburger bun; 2 tbsp brown sugar; paprika; garlic powder; salt and pepper
+Rub the pork with the sugar and seasoning.
+Put it in the slow cooker with the onion and broth. Cook on low 8 hours, until it pulls apart.
+Shred it, drain off most of the liquid, and stir in the BBQ sauce.
+Serve on buns. It makes plenty for leftovers.
+
+= Honey Garlic Pork Tenderloin | D | pork | 45
+1.5 lb pork tenderloin; .25 cup honey; .25 cup soy sauce; 1.5 cup rice; 3 cup green beans; garlic powder; oil; salt and pepper
+Heat the oven to 400°F. Season the pork and brown it all over in oil.
+Mix the honey, soy sauce and 1 teaspoon garlic powder and pour over.
+Bake 18 to 22 minutes, to 145°F. Rest 5 minutes and slice.
+Serve with rice and steamed green beans.
+
+= Roast Pork Loin and Carrots | D | pork | 85
+3 lb pork roast; 6 carrot; 5 potato; 2 tbsp oil; garlic powder; Italian seasoning; salt and pepper
+Heat the oven to 375°F. Rub the pork with half the oil and the seasoning.
+Toss the chunks of carrot and potato with the rest of the oil and set around the pork.
+Roast about 20 to 25 minutes a pound, to 145°F. Rest 10 minutes and slice.
+
+= Ranch Pork Chops and Potatoes | D | pork | 50
+4 pork chop; 5 potato; 1 pkg ranch seasoning; 3 cup green beans; 2 tbsp oil
+Heat the oven to 400°F. Cube the potatoes, toss with half the oil and half the ranch, and bake 20 minutes.
+Rub the chops with the rest of the oil and ranch.
+Add the chops and green beans to the pan and bake 15 to 20 minutes, until the chops read 145°F.
+
+= Hot Ham and Cheese | L | ham | 15
+12 slice ham; 4 hamburger bun; 4 slice Swiss cheese; butter; mustard
+Butter the buns and spread with mustard.
+Fill with ham and cheese and wrap in foil.
+Bake at 350°F for 10 minutes, until melted.
+
+= Grilled Ham and Cheese | L | ham | 15
+8 slice bread; 8 slice ham; 8 slice American cheese; butter
+Build the sandwiches with cheese on both sides of the ham.
+Butter the outsides.
+Grill over medium heat until golden, about 3 minutes a side.
+
+= Chef Salad | L | ham, turkey, eggs | 20
+1 head lettuce; 8 slice ham; 8 slice sliced turkey; 4 egg; 2 tomato; 1 cup cheddar cheese; .5 cup ranch dressing
+Hard boil the eggs 10 to 12 minutes, cool in cold water and peel.
+Chop the lettuce and tomatoes and slice the meat.
+Top the lettuce with everything and serve with dressing.
+
+= Ham and Bean Soup | LD | ham, beans | 45
+2 cup ham; 3 can white beans; 1 onion; 3 carrot; 3 stalk celery; 5 cup chicken broth; oil; salt and pepper
+Cook the chopped onion, carrots and celery in oil until soft.
+Drain and rinse the beans and add them with the broth and diced ham.
+Simmer 30 minutes. Mash a few beans to thicken it.
+
+= Ham and Pineapple Pizza | LD | ham | 25
+1 pizza crust; 1 cup pizza sauce; 2 cup mozzarella cheese; 1.5 cup ham; 1 can pineapple
+Heat the oven to 425°F.
+Spread the sauce on the crust, then add cheese, ham and drained pineapple.
+Bake 12 to 15 minutes, until bubbling.
+
+= Ham and Scalloped Potatoes | D | ham | 90
+3 cup ham; 6 potato; 1 onion; 3 tbsp butter; .25 cup flour; 3 cup milk; 2 cup cheddar cheese; salt and pepper
+Heat the oven to 375°F. Slice the potatoes and onion thin.
+Melt the butter, stir in the flour, then the milk, and simmer until thick. Stir in half the cheese.
+Layer the potatoes, onion, ham and sauce in a baking dish.
+Cover and bake 50 minutes. Uncover, add the rest of the cheese and bake 20 more.
+
+= Baked Ham Dinner | D | ham | 60
+3 lb ham; 4 sweet potato; 3 cup green beans; .25 cup brown sugar; 2 tbsp mustard; butter
+Heat the oven to 350°F. Use a fully cooked ham and set it in a pan.
+Mix the brown sugar and mustard, brush it on, and bake about 50 minutes, to 140°F.
+Bake the sweet potatoes at the same time until soft.
+Steam the green beans and serve with butter.
+
+= Ham and Broccoli Mac and Cheese | D | ham | 30
+2 cup ham; 1 lb elbow macaroni; 3 cup broccoli; 3 tbsp butter; 3 tbsp flour; 2.5 cup milk; 3 cup cheddar cheese; salt and pepper
+Cook the macaroni, adding the broccoli for the last 3 minutes. Drain.
+Melt the butter, stir in the flour, then the milk, and simmer until thick.
+Take off the heat and stir in the cheese, then the pasta and ham.
+
+= Ham Fried Rice | LD | ham, eggs | 30
+2 cup ham; 1.5 cup rice; 1 cup peas; 2 carrot; 3 egg; 3 tbsp soy sauce; oil
+Cook the rice and let it cool a bit.
+Scramble the eggs in oil until set, then take them out.
+Cook the diced carrots and peas 4 minutes, then add the ham and rice and fry until hot.
+Stir in the soy sauce and eggs.
+
+= BLT Sandwiches | L | bacon | 20
+12 slice bacon; 8 slice bread; 2 tomato; 8 leaf lettuce; mayonnaise
+Cook the bacon until crisp.
+Toast the bread and spread with mayonnaise.
+Stack with bacon, lettuce and tomato.
+
+= Bacon Grilled Cheese | L | bacon | 20
+8 slice bacon; 8 slice bread; 8 slice American cheese; 1 tomato; butter
+Cook the bacon until crisp.
+Build sandwiches with cheese, bacon and tomato.
+Butter the outsides and grill until golden and melted.
+
+= Loaded Baked Potatoes | LD | bacon | 65
+4 potato; 8 slice bacon; 1.5 cup cheddar cheese; .5 cup sour cream; 2 cup broccoli; butter; salt and pepper
+Prick the potatoes and bake at 400°F about 1 hour, until soft.
+Cook the bacon until crisp and steam the broccoli.
+Split the potatoes and load them up.
+
+= Bacon Potato Soup | LD | bacon | 45
+8 slice bacon; 6 potato; 1 onion; 4 cup chicken broth; .25 cup flour; 1.5 cup milk; 1 cup cheddar cheese; salt and pepper
+Cook the bacon, then set it aside and keep 3 tablespoons of grease.
+Cook the onion in the grease, stir in the flour, then slowly add the broth.
+Add the diced potatoes and simmer 15 to 20 minutes, until tender.
+Stir in the milk and cheese and top with bacon.
+
+= Bacon Carbonara | D | bacon, eggs | 25
+8 slice bacon; 1 lb spaghetti; 4 egg; 1 cup parmesan cheese; 1 cup peas; salt and pepper
+Cook the spaghetti, adding the peas for the last 2 minutes. Save a cup of the water, then drain.
+Cook the chopped bacon until crisp.
+Beat the eggs with the parmesan and lots of pepper.
+Toss the hot pasta, bacon and eggs over low heat, adding pasta water, until creamy and 160°F.
+
+= Bacon Ranch Chicken Bake | D | bacon, chicken | 40
+1.5 lb chicken breast; 6 slice bacon; 1 pkg ranch seasoning; 4 oz cream cheese; 1.5 cup cheddar cheese; 3 cup broccoli
+Heat the oven to 400°F. Cook the bacon until crisp.
+Put the chicken in a baking dish. Mix the ranch and softened cream cheese and spread it on.
+Add the cheddar and bake 25 to 30 minutes, to 165°F.
+Crumble the bacon on top and serve with steamed broccoli.
+
+= Smoked Sausage and Peppers Hoagies | L | sausage | 25
+1 lb smoked sausage; 2 bell pepper; 1 onion; 4 hoagie roll; mustard; oil
+Slice the peppers and onion and cook in oil until soft.
+Add the sausage, cut to fit the rolls, and brown it until hot through.
+Fill the rolls and add mustard.
+
+= Sausage and Potato Soup | LD | sausage | 40
+1 lb Italian sausage; 5 potato; 1 onion; 6 cup chicken broth; 2 cup spinach; 1 cup milk; salt and pepper
+Brown the sausage and onion until no pink is left. Drain.
+Add the broth and sliced potatoes and simmer 15 to 20 minutes, until tender.
+Stir in the spinach and milk and heat through.
+
+= Sausage Pizza Bagels | L | sausage | 20
+4 bagel; .5 lb Italian sausage; 1 cup pizza sauce; 2 cup mozzarella cheese
+Brown the sausage until no pink is left. Drain.
+Split the bagels and top with sauce, sausage and cheese.
+Bake at 400°F for 10 minutes, until bubbling.
+
+= Sheet Pan Sausage and Vegetables | D | sausage | 40
+1 lb smoked sausage; 5 potato; 2 bell pepper; 1 onion; 2 cup broccoli; 3 tbsp oil; Italian seasoning; salt and pepper
+Heat the oven to 425°F. Cube the potatoes, toss with half the oil and bake 15 minutes.
+Slice the sausage and the other vegetables and toss with the rest of the oil and seasoning.
+Add to the pan and bake 20 minutes, until browned.
+
+= Sausage, Beans and Rice | D | sausage, beans | 40
+1 lb smoked sausage; 2 can kidney beans; 1.5 cup rice; 1 onion; 1 bell pepper; 1 cup chicken broth; chili powder; garlic powder; oil
+Cook the rice.
+Brown the sliced sausage in oil, then cook the chopped onion and pepper until soft.
+Drain and rinse the beans and add them with the broth and seasoning.
+Simmer 15 minutes and serve over the rice.
+
+= Baked Ziti with Sausage | D | sausage | 55
+1 lb Italian sausage; 1 lb penne pasta; 1 jar spaghetti sauce; 2 cup mozzarella cheese; 1 cup ricotta cheese; .5 cup parmesan cheese
+Heat the oven to 375°F. Cook and drain the pasta.
+Brown the sausage until no pink is left. Drain, then stir in the sauce.
+Mix with the pasta and ricotta in a 9x13 pan and top with the other cheeses.
+Bake 25 to 30 minutes, until bubbling.
+
+= Sausage and Cabbage Skillet | D | sausage | 35
+1 lb smoked sausage; 1 head cabbage; 1 onion; 3 potato; butter; salt and pepper
+Dice the potatoes and fry in butter 10 minutes.
+Add the sliced sausage and brown it.
+Add the chopped cabbage and onion, cover, and cook 12 to 15 minutes, until tender.
+
+= Sausage Lasagna | D | sausage | 90
+1 lb Italian sausage; 9 lasagna noodle; 1 jar spaghetti sauce; 2 cup ricotta cheese; 3 cup mozzarella cheese; .5 cup parmesan cheese; 1 egg
+Heat the oven to 375°F. Cook the noodles. Brown the sausage until no pink is left, drain, and stir in the sauce.
+Mix the ricotta, egg and half the parmesan.
+Layer sauce, noodles, ricotta and mozzarella three times in a 9x13 pan. Top with parmesan.
+Cover and bake 30 minutes, uncover and bake 20 more. Rest 10 minutes.
+
+= Italian Sausage Subs | D | sausage | 35
+1 lb Italian sausage; 4 hoagie roll; 1 jar spaghetti sauce; 1.5 cup mozzarella cheese; 1 bell pepper; oil
+Brown the sausage links in oil, then cook covered to 160°F, about 12 minutes.
+Add the sliced pepper and sauce and simmer 10 minutes.
+Fill the rolls, add the cheese and broil until melted, watching closely.
+
+= Tuna Salad Sandwiches | L | fish | 10
+2 can tuna; .33 cup mayonnaise; 1 stalk celery; 8 slice bread; 4 leaf lettuce; salt and pepper
+Drain the tuna and mix with the mayonnaise and chopped celery.
+Season and serve on bread with lettuce.
+
+= Tuna Melts | L | fish | 15
+2 can tuna; .33 cup mayonnaise; 4 slice bread; 1 tomato; 4 slice Swiss cheese
+Drain the tuna and mix with the mayonnaise.
+Spread on toasted bread and top with tomato and cheese.
+Broil 2 to 3 minutes, until melted, watching closely.
+
+= Fish Stick Tacos | L | fish | 25
+1 pkg fish sticks; 8 corn tortilla; 2 cup coleslaw mix; .25 cup mayonnaise; .5 cup salsa
+Bake the fish sticks as the package says.
+Mix the coleslaw mix with the mayonnaise.
+Fill warm tortillas with fish, slaw and salsa.
+
+= Tuna Pasta Salad | L | fish | 25
+2 can tuna; 1 lb elbow macaroni; .75 cup mayonnaise; 1 cup peas; 2 stalk celery; salt and pepper
+Cook the macaroni, adding the peas for the last minute. Drain and rinse with cold water.
+Stir in the drained tuna, chopped celery and mayonnaise.
+Season and chill until ready to eat.
+
+= Lemon Baked Fish | D | fish | 30
+1.5 lb white fish fillet; 1 lemon; 1.5 cup rice; 3 cup green beans; 3 tbsp butter; garlic powder; paprika; salt and pepper
+Cook the rice. Heat the oven to 400°F.
+Lay the fish in a baking dish with melted butter, lemon juice and seasoning.
+Bake 12 to 15 minutes, until it flakes and reads 145°F.
+Serve with rice and steamed green beans.
+
+= Honey Glazed Salmon | D | fish | 25
+1.5 lb salmon fillet; 3 tbsp honey; 3 tbsp soy sauce; 1.5 cup rice; 3 cup broccoli; garlic powder
+Cook the rice. Heat the oven to 400°F.
+Mix the honey, soy sauce and a little garlic powder and spoon over the salmon.
+Bake 12 to 15 minutes, to 145°F.
+Serve with rice and steamed broccoli.
+
+= Oven Fish and Chips | D | fish | 45
+1.5 lb white fish fillet; 5 potato; 1.5 cup breadcrumbs; 2 egg; 3 tbsp oil; .5 cup tartar sauce; salt and pepper
+Heat the oven to 425°F. Cut the potatoes into sticks, toss with oil and bake 20 minutes.
+Dip the fish in beaten egg, then in the breadcrumbs.
+Add to the oven and bake 15 minutes, to 145°F. Serve with tartar sauce.
+
+= Tuna Noodle Casserole | D | fish | 45
+2 can tuna; 12 oz egg noodles; 1 can cream of mushroom soup; 1 cup milk; 1 cup peas; 1.5 cup cheddar cheese; .5 cup breadcrumbs
+Heat the oven to 375°F. Cook and drain the noodles.
+Mix with the drained tuna, soup, milk, peas and half the cheese in a baking dish.
+Top with the rest of the cheese and the breadcrumbs.
+Bake 25 minutes, until bubbling.
+
+= Salmon Patties | D | fish, eggs | 25
+2 can canned salmon; 2 egg; 1 cup breadcrumbs; 1 onion; 1 lemon; 3 cup green beans; oil; salt and pepper
+Drain the salmon and mix with the eggs, breadcrumbs and finely chopped onion.
+Shape into 8 patties.
+Fry in oil 4 minutes a side, until golden and 160°F. Serve with lemon and steamed green beans.
+
+= Fish Tacos | D | fish | 25
+1.5 lb white fish fillet; 8 corn tortilla; 2 cup coleslaw mix; .5 cup sour cream; 1 lime; chili powder; cumin; oil; salt and pepper
+Season the fish with chili powder, cumin, salt and pepper.
+Cook in oil 3 to 4 minutes a side, until it flakes and reads 145°F.
+Mix the sour cream with lime juice.
+Fill warm tortillas with fish, slaw and the sauce.
+
+= Cajun Fish and Corn | D | fish | 30
+1.5 lb white fish fillet; 1 tbsp Cajun seasoning; 4 ear of corn; 4 potato; butter; oil
+Boil the potatoes until tender, adding the corn for the last 6 minutes.
+Rub the fish with oil and Cajun seasoning.
+Cook 3 to 4 minutes a side, until it flakes and reads 145°F. Serve with butter.
+
+= Shrimp Salad Rolls | L | shrimp | 20
+1 lb shrimp; .33 cup mayonnaise; 2 stalk celery; 1 lemon; 4 hoagie roll; salt and pepper
+Boil the peeled shrimp 2 to 3 minutes, until pink and firm. Cool and chop.
+Mix with the mayonnaise, chopped celery and lemon juice.
+Fill toasted rolls.
+
+= Shrimp Caesar Salad | L | shrimp | 20
+1 lb shrimp; 1 head lettuce; .5 cup Caesar dressing; .5 cup parmesan cheese; 2 slice bread; butter; garlic powder
+Cube the bread and brown it in butter and garlic powder. Set aside.
+Cook the peeled shrimp in butter 2 to 3 minutes a side, until pink and firm.
+Toss the lettuce with dressing and top with shrimp, parmesan and croutons.
+
+= Shrimp Quesadillas | L | shrimp | 20
+1 lb shrimp; 4 flour tortilla; 2 cup cheddar cheese; 1 bell pepper; .5 cup salsa; oil
+Cook the chopped shrimp and pepper in oil until the shrimp are pink and firm.
+Fill half of each tortilla with shrimp and cheese, then fold.
+Brown both sides and serve with salsa.
+
+= Garlic Butter Shrimp Pasta | D | shrimp | 25
+1.5 lb shrimp; 1 lb spaghetti; .33 cup butter; 1 lemon; .5 cup parmesan cheese; garlic powder; salt and pepper
+Cook the spaghetti and save a cup of the water.
+Cook the peeled shrimp in the butter with 1 teaspoon garlic powder, 2 to 3 minutes a side, until pink and firm.
+Add lemon juice, the pasta, parmesan and a splash of pasta water.
+
+= Shrimp Fried Rice | LD | shrimp, eggs | 30
+1 lb shrimp; 1.5 cup rice; 1 cup peas; 2 carrot; 3 egg; 3 tbsp soy sauce; oil
+Cook the rice and let it cool a bit.
+Cook the peeled shrimp in oil until pink and firm, then take them out.
+Scramble the eggs until set, add the diced carrots and peas and cook 4 minutes.
+Add the rice, soy sauce and shrimp and fry until hot.
+
+= Shrimp Tacos | D | shrimp | 25
+1.5 lb shrimp; 8 corn tortilla; 2 cup coleslaw mix; .5 cup sour cream; 1 lime; chili powder; cumin; oil
+Toss the peeled shrimp with oil, chili powder and cumin.
+Cook 2 to 3 minutes a side, until pink and firm.
+Mix the sour cream with lime juice and serve everything in warm tortillas.
+
+= Sheet Pan Shrimp and Sausage Boil | D | shrimp, sausage | 45
+1 lb shrimp; 1 lb smoked sausage; 4 potato; 4 ear of corn; 1 lemon; .25 cup butter; 1 tbsp Cajun seasoning
+Heat the oven to 400°F. Boil the cubed potatoes 10 minutes and drain.
+Cut the corn and sausage in chunks. Toss with the potatoes, melted butter and seasoning, and bake 15 minutes.
+Add the peeled shrimp and bake 8 minutes, until pink and firm. Squeeze lemon over it.
+
+= Shrimp Stir-Fry | D | shrimp | 25
+1.5 lb shrimp; 1.5 cup rice; 3 cup broccoli; 1 bell pepper; .33 cup soy sauce; 2 tbsp honey; 1 tbsp cornstarch; garlic powder; oil
+Cook the rice.
+Mix the soy sauce, honey, cornstarch, a little garlic powder and 1/2 cup water.
+Cook the peeled shrimp in hot oil until pink and firm, then take them out.
+Cook the vegetables 5 minutes, add the sauce and stir until thick, then add the shrimp.
+
+= Shrimp Alfredo | D | shrimp | 25
+1.5 lb shrimp; 1 lb penne pasta; 1 jar Alfredo sauce; 2 cup spinach; .5 cup parmesan cheese; butter; garlic powder
+Cook and drain the pasta.
+Cook the peeled shrimp in butter and garlic powder until pink and firm.
+Add the sauce and spinach and warm through.
+Stir in the pasta and parmesan.
+
+= Egg Salad Sandwiches | L | eggs, meatless | 25
+8 egg; .33 cup mayonnaise; 1 tsp mustard; 8 slice bread; 4 leaf lettuce; salt and pepper
+Hard boil the eggs 10 to 12 minutes, cool in cold water and peel.
+Chop and mix with the mayonnaise, mustard, salt and pepper.
+Serve on bread with lettuce.
+
+= Fried Egg Sandwiches | L | eggs, meatless | 15
+8 slice bread; 4 egg; 4 slice American cheese; 1 tomato; mayonnaise; butter
+Fry the eggs in butter until set.
+Toast the bread and spread with mayonnaise.
+Stack with egg, cheese and tomato.
+
+= Breakfast for Dinner | D | eggs, bacon | 30
+8 egg; 8 slice bacon; 2 cup pancake mix; 1.5 cup milk; butter; syrup
+Cook the bacon until crisp.
+Mix the pancake mix with the milk and one of the eggs, then make the pancakes.
+Cook the other eggs until set and serve it all together.
+
+= Vegetable Frittata | LD | eggs, meatless | 35
+8 egg; .5 cup milk; 1 bell pepper; 1 onion; 2 cup spinach; 1.5 cup cheddar cheese; oil; salt and pepper
+Heat the oven to 375°F. Cook the chopped pepper and onion in oil in an oven-safe pan, then wilt the spinach.
+Beat the eggs, milk and half the cheese and pour in.
+Top with the rest of the cheese and bake 18 to 20 minutes, until set and 160°F.
+
+= Vegetable Egg Fried Rice | LD | eggs, meatless | 25
+6 egg; 1.5 cup rice; 2 cup frozen mixed vegetables; 3 tbsp soy sauce; oil
+Cook the rice and let it cool a bit.
+Scramble the eggs in oil until set, then take them out.
+Cook the vegetables 5 minutes, then add the rice and fry until hot.
+Stir in the soy sauce and eggs.
+
+= Spinach and Cheese Quiche | D | eggs, meatless | 60
+1 pie crust; 6 egg; 1 cup milk; 2 cup spinach; 1 onion; 1.5 cup Swiss cheese; butter; salt and pepper
+Heat the oven to 375°F and line a pie pan with the crust.
+Cook the chopped onion in butter, then wilt the spinach. Spread in the crust with the cheese.
+Beat the eggs and milk and pour over.
+Bake 40 to 45 minutes, until the center is set and 160°F. Rest 10 minutes.
+
+= Bean and Cheese Burritos | LD | beans, meatless | 15
+1 can refried beans; 4 flour tortilla; 2 cup cheddar cheese; .5 cup salsa; .5 cup sour cream
+Warm the beans.
+Spread on the tortillas with cheese and salsa and roll up.
+Brown in a dry pan and serve with sour cream.
+
+= Black Bean Soup | L | beans, meatless | 30
+3 can black beans; 1 onion; 1 bell pepper; 3 cup vegetable broth; .5 cup salsa; .5 cup sour cream; cumin; oil
+Cook the chopped onion and pepper in oil until soft.
+Drain and rinse the beans. Add them with the broth, salsa and 1 teaspoon cumin and simmer 15 minutes.
+Mash some of the beans to thicken it. Top with sour cream.
+
+= Bean and Corn Salad | L | beans, meatless | 15
+2 can black beans; 2 cup corn; 2 tomato; 1 bell pepper; 1 lime; 2 tbsp oil; 1 bag tortilla chips; salt and pepper
+Drain and rinse the beans.
+Mix with the corn and chopped vegetables.
+Dress with lime juice, oil, salt and pepper, and serve with the chips.
+
+= Bean Tostadas | D | beans, meatless | 25
+1 can refried beans; 8 corn tortilla; .5 head lettuce; 2 tomato; 1.5 cup cheddar cheese; .5 cup sour cream; oil
+Brush the tortillas with oil and bake at 400°F for 8 to 10 minutes, until crisp.
+Warm the beans and spread them on.
+Top with lettuce, tomato, cheese and sour cream.
+
+= Vegetarian Chili | D | beans, meatless | 45
+2 can kidney beans; 1 can black beans; 1 can diced tomatoes; 1 can tomato sauce; 1 onion; 1 bell pepper; 1 cup corn; 2 tbsp chili powder; cumin; oil; salt and pepper
+Cook the chopped onion and pepper in oil until soft.
+Drain and rinse the beans and add them with everything else.
+Simmer 30 minutes, stirring now and then.
+
+= Bean Enchiladas | D | beans, meatless | 45
+2 can black beans; 8 corn tortilla; 1 can enchilada sauce; 2.5 cup cheddar cheese; 1 cup corn; .5 cup sour cream
+Heat the oven to 375°F. Drain and rinse the beans and mix with the corn and half the cheese.
+Warm the tortillas so they bend, then fill, roll and lay in a baking dish.
+Cover with the sauce and the rest of the cheese.
+Bake 25 minutes and serve with sour cream.
+
+= Grilled Cheese and Tomato Soup | L | meatless | 15
+8 slice bread; 8 slice American cheese; 2 can tomato soup; 2 cup milk; butter
+Warm the soup with the milk.
+Build the sandwiches and butter the outsides.
+Grill until golden, about 3 minutes a side.
+
+= Veggie and Cream Cheese Wraps | L | meatless | 10
+4 flour tortilla; 6 oz cream cheese; 1 bell pepper; 2 carrot; 1 tomato; 4 leaf lettuce; salt and pepper
+Spread the tortillas with cream cheese.
+Slice the vegetables thin and layer them on.
+Roll up tight and cut in half.
+
+= Peanut Butter and Jelly with Fruit | L | meatless | 5
+8 slice bread; .5 cup peanut butter; .33 cup jelly; 2 apple
+Spread the bread with peanut butter and jelly.
+Slice the apples and serve alongside.
+
+= Cheese Quesadillas | L | meatless | 15
+4 flour tortilla; 2 cup cheddar cheese; .5 cup salsa; .5 cup sour cream; butter
+Fill half of each tortilla with cheese and fold.
+Brown in butter on both sides.
+Serve with salsa and sour cream.
+
+= Baked Macaroni and Cheese | D | meatless | 45
+1 lb elbow macaroni; .25 cup butter; .25 cup flour; 3 cup milk; 4 cup cheddar cheese; .5 cup breadcrumbs; salt and pepper
+Heat the oven to 375°F. Cook and drain the macaroni.
+Melt the butter, stir in the flour, then the milk, and simmer until thick. Stir in the cheese.
+Mix with the macaroni in a baking dish and top with breadcrumbs.
+Bake 25 minutes, until golden.
+
+= Cheese Pizza Night | D | meatless | 25
+2 pizza crust; 1.5 cup pizza sauce; 4 cup mozzarella cheese; 1 bell pepper; 1 cup mushrooms; Italian seasoning
+Heat the oven to 425°F.
+Spread the crusts with sauce and top with cheese, sliced vegetables and seasoning.
+Bake 12 to 15 minutes, until bubbling.
+
+= Vegetable Stir-Fry | D | meatless | 30
+1.5 cup rice; 3 cup broccoli; 2 bell pepper; 3 carrot; 2 cup mushrooms; .33 cup soy sauce; 2 tbsp honey; 1 tbsp cornstarch; garlic powder; oil
+Cook the rice.
+Mix the soy sauce, honey, cornstarch, a little garlic powder and 1/2 cup water.
+Cook the sliced vegetables in hot oil 6 to 8 minutes.
+Add the sauce and stir until thick, then serve over rice.
+
+= Creamy Tomato Penne | D | meatless | 25
+1 lb penne pasta; 1 jar spaghetti sauce; 4 oz cream cheese; 2 cup spinach; .5 cup parmesan cheese
+Cook and drain the pasta.
+Warm the sauce and stir in the cream cheese until smooth.
+Add the spinach until it wilts, then stir in the pasta and parmesan.
+
+= Vegetable Lasagna | D | meatless | 90
+9 lasagna noodle; 1 jar spaghetti sauce; 2 cup ricotta cheese; 3 cup mozzarella cheese; .5 cup parmesan cheese; 1 egg; 3 cup spinach; 2 cup mushrooms; oil
+Heat the oven to 375°F. Cook the noodles. Cook the mushrooms and spinach in oil and drain well.
+Mix the ricotta and egg.
+Layer sauce, noodles, ricotta, vegetables and mozzarella three times in a 9x13 pan. Top with parmesan.
+Cover and bake 30 minutes, uncover and bake 20 more. Rest 10 minutes.
