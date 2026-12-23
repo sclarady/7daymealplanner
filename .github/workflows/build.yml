@@ -23,7 +23,9 @@ jobs:
         run: python tests/test_core.py
       - name: Click through the window
         timeout-minutes: 5
-        run: python tests/test_ui.py
+        env:
+          QT_FORCE_STDERR_LOGGING: '1'
+        run: python -u tests/test_ui.py
       - name: Build the program
         run: pyinstaller --noconfirm packaging/windows/7daymealplanner.spec
       - name: Build the installer

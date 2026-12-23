@@ -1,9 +1,11 @@
 """Clicks through the real window. Pictures of each screen go in the shots folder."""
+import faulthandler
 import random
 import sys
 import tempfile
 from pathlib import Path
 
+faulthandler.enable()
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "app"))
 from PyQt5.QtCore import Qt, QTimer
