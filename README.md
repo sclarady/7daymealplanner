@@ -83,7 +83,7 @@ Use the same ingredient names as the other meals so the shopping list adds up. T
 It is written in Python 3 with PyQt5.
 
 ```sh
-sudo apt install python3-pyqt5        # needed once (on Windows: pip install PyQt5)
+sudo apt install python3-pyqt5        # needed once (on Windows: pip install PyQt5==5.15.11)
 python3 app/main.py                   # run without installing
 python3 tests/test_core.py            # test the planning rules
 python3 tests/test_ui.py              # click through the window
