@@ -7,6 +7,8 @@ import re
 from collections import OrderedDict
 from pathlib import Path
 
+from lines import IN_WORDS, main_items, mentions, read_line, tidy, tidy_step, words
+
 DAYS = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"]
 MEALS = ["Breakfast", "Lunch", "Dinner"]
 MAX_PICKS = 7
@@ -79,11 +81,44 @@ AISLES = OrderedDict([
     ("Frozen", ["frozen hash browns", "frozen waffle", "frozen mixed vegetables", "tater tots", "corn", "peas"]),
 ])
 OTHER_AISLE = "Cans, boxes and jars"
+# Where foods go that only a person's own recipes use, by the last word that fits.
+AISLE_WORDS = {
+    "Meat and fish": "beef steak chicken turkey pork lamb veal venison ham bacon sausage chorizo fish salmon cod tilapia "
+                     "shrimp crab scallop roast rib brisket sirloin meatball",
+    "Fruit and vegetables": "garlic ginger parsley cilantro basil dill mint avocado cucumber zucchini squash kale cauliflower "
+                            "asparagus eggplant jalape radish leek shallot scallion onion pepper tomato potato lettuce cabbage "
+                            "orange berry blueberry raspberry grape peach pear mango melon mushroom sprout beet turnip chive "
+                            "rosemary thyme sage carrot celery lemon lime apple banana spinach arugula",
+    "Dairy and eggs": "cheese cream buttermilk milk yogurt margarine feta egg half",
+    "Bread": "bread bun roll tortilla pita baguette bagel",
+}
+AISLE_WORDS = {a: set(w.split()) for a, w in AISLE_WORDS.items()}
+NOT_FRESH = set("dried powder canned can sauce paste broth stock soup mix seasoning juice extract coconut almond evaporated "
+                "condensed".split())
+
+
+def aisle_of(name):
+    for aisle, foods in AISLES.items():
+        if name in foods:
+            return aisle
+    want = words(name)
+    if "frozen" in want:
+        return "Frozen"
+    if not set(want) & NOT_FRESH:
+        for w in reversed(want):
+            for aisle, some in AISLE_WORDS.items():
+                if w in some:
+                    return aisle
+    return OTHER_AISLE
+
 
 UNITS = {"lb", "oz", "cup", "tbsp", "tsp", "can", "jar", "pkg", "bag", "box", "slice", "head", "stalk", "leaf"}
 UNIT_PLURAL = {"cup": "cups", "can": "cans", "jar": "jars", "pkg": "packages", "bag": "bags", "box": "boxes",
-               "slice": "slices", "head": "heads", "stalk": "stalks", "leaf": "leaves"}
-UNIT_SINGULAR = {"pkg": "package"}
+               "slice": "slices", "head": "heads", "stalk": "stalks", "leaf": "leaves",
+               "bottle": "bottles", "carton": "cartons", "container": "containers", "loaf": "loaves", "clove": "cloves",
+               "sprig": "sprigs", "bunch": "bunches", "handful": "handfuls", "stick": "sticks", "pinch": "pinches",
+               "dash": "dashes", "l": "liters", "pint": "pints", "quart": "quarts"}
+UNIT_SINGULAR = {"pkg": "package", "l": "liter"}
 PLURALS = {"tomato": "tomatoes", "potato": "potatoes", "sweet potato": "sweet potatoes", "ear of corn": "ears of corn"}
 FRACTIONS = {0.25: "1/4", 0.33: "1/3", 0.5: "1/2", 0.67: "2/3", 0.75: "3/4"}
 
@@ -100,20 +135,6 @@ WORD_GROUPS = {
 }
 
 
-def words(text):
-    """Lower case words without plural endings, so "Tomatoes" matches "tomato"."""
-    out = []
-    for w in re.findall(r"[a-z]+", text.lower()):
-        if w.endswith("oes"):
-            w = w[:-2]
-        elif w.endswith("ies") and len(w) > 4:
-            w = w[:-3] + "y"
-        elif w.endswith("s") and not w.endswith("ss"):
-            w = w[:-1]
-        out.append(w)
-    return out
-
-
 def up(n, step):
     """Round up to a step, forgiving tiny arithmetic leftovers."""
     return math.ceil(n / step - 0.001) * step
@@ -125,20 +146,20 @@ def near(n):
     return whole + min([0, 1] + list(FRACTIONS), key=lambda f: abs(f - (n - whole)))
 
 
-def scaled(qty, unit, people):
+def scaled(qty, unit, people, serves=WRITTEN_FOR):
     """(amount, unit) of a recipe amount for this many people, in sizes you can really measure or buy."""
-    if qty is None or people == WRITTEN_FOR:
+    if qty is None or people == serves:
         return qty, unit
-    qty = qty * people / WRITTEN_FOR
+    qty = qty * people / serves
     if unit == "cup" and qty < 0.24:
         qty, unit = qty * 16, "tbsp"
     if unit == "tbsp" and qty < 0.9:
         qty, unit = qty * 3, "tsp"
     if unit in ("cup", "tbsp", "tsp"):
         return max(0.25, near(qty)), unit
-    if unit == "lb":
+    if unit in ("lb", "kg", "l"):
         return up(qty, 0.25), unit
-    if unit in ("can", "jar", "pkg", "bag", "box", "head"):
+    if unit in ("can", "jar", "pkg", "bag", "box", "head", "stick", "pint", "quart", "bunch"):
         return up(qty, 0.5), unit
     return up(qty, 1), unit
 
@@ -153,6 +174,8 @@ def number_text(n):
 
 
 class Ingredient:
+    heading = False
+
     def __init__(self, text):
         m = re.match(r"^(\d*\.?\d+)\s+(.*)$", text.strip())
         self.qty, rest = (float(m.group(1)), m.group(2)) if m else (None, text.strip())
@@ -164,9 +187,41 @@ class Ingredient:
     def staple(self):
         return self.name in STAPLES
 
-    def text(self, people=WRITTEN_FOR):
-        qty, unit = scaled(self.qty, self.unit, people)
+    def text(self, people=WRITTEN_FOR, serves=WRITTEN_FOR):
+        qty, unit = scaled(self.qty, self.unit, people, serves)
         return amount_text(qty, unit, self.name)
+
+
+# Spices and such are measured in these, and most kitchens have them.
+SPICE_UNITS = {"tsp", "pinch", "dash"}
+MORE_STAPLES = {"baking powder", "baking soda", "vinegar", "onion powder", "oregano", "nutmeg", "bay leaf", "bay leaves"}
+
+
+class OwnIngredient(Ingredient):
+    """A line of a person's own recipe. It keeps their wording and works out which food it is."""
+
+    def __init__(self, line, foods):
+        self.line = line
+        self.heading = line.endswith(":")       # such as "For the sauce:"
+        self.qty, self.unit, self.rest, self.name = (None, None, line, "") if self.heading else read_line(line, foods)
+        self.known = self.name in foods
+
+    @property
+    def staple(self):
+        return (self.name in STAPLES or self.name in MORE_STAPLES or self.heading or self.water
+                or (self.unit in SPICE_UNITS and not self.known))
+
+    @property
+    def water(self):
+        return words(self.name)[-1:] == ["water"]
+
+    def text(self, people=WRITTEN_FOR, serves=WRITTEN_FOR):
+        if self.qty is None or people == serves:
+            return self.line
+        qty, unit = scaled(self.qty, self.unit, people, serves)
+        if unit:
+            unit = UNIT_PLURAL.get(unit, unit) if qty > 1 else UNIT_SINGULAR.get(unit, unit)
+        return " ".join(x for x in (number_text(qty), unit, self.rest) if x)
 
 
 # Foods bought by the piece, so lists can say "potatoes" and not "potato".
@@ -192,6 +247,10 @@ def amount_text(qty, unit, name):
 
 
 class Meal:
+    own = False
+    serves = WRITTEN_FOR
+    link = ""
+
     def __init__(self, name, when, mains, minutes, ingredients, steps):
         self.name, self.when, self.mains, self.minutes = name, when, mains, minutes
         self.ingredients, self.steps = ingredients, steps
@@ -204,9 +263,71 @@ class Meal:
 
     @property
     def time_text(self):
+        if not self.minutes:
+            return ""
         if self.minutes < 90:
             return "%d minutes" % self.minutes
         return "%s hours" % number_text(round(self.minutes / 60 * 2) / 2)
+
+
+LONGEST_NAME = 80
+MOST_MINUTES = 2880
+MOST_SERVED = 100
+
+
+class OwnMeal(Meal):
+    """A recipe the person saved. data is what gets written to the file, exactly as they typed it."""
+    own = True
+
+    def __init__(self, data, foods):
+        lines = [l for l in map(tidy, data["ingredients"]) if l]
+        super().__init__(data["name"], [m for m in MEALS if m in data["when"]], [], data["minutes"],
+                         [OwnIngredient(l, foods) for l in lines], [s for s in map(tidy_step, data["steps"]) if s])
+        self.data, self.serves, self.link = data, data["serves"], data["link"]
+        self.mains = main_items([i.line for i in self.ingredients if not i.heading], MAINS, self.serves)
+
+    def missing(self, have):
+        return list(OrderedDict.fromkeys(super().missing(have)))
+
+
+def good_recipe(data):
+    """A recipe from the file with anything odd put right, or None if it can't be used."""
+    if not isinstance(data, dict) or not isinstance(data.get("name"), str) or not data["name"].strip():
+        return None
+
+    def strings(key):
+        value = data.get(key)
+        return [v for v in value if isinstance(v, str)] if isinstance(value, list) else []
+
+    def whole(key, least, most, other):
+        value = data.get(key)
+        return value if type(value) is int and least <= value <= most else other
+    return {"name": " ".join(data["name"].split())[:LONGEST_NAME], "when": [m for m in MEALS if m in strings("when")] or ["Dinner"],
+            "minutes": whole("minutes", 0, MOST_MINUTES, 0), "serves": whole("serves", 1, MOST_SERVED, WRITTEN_FOR),
+            "ingredients": strings("ingredients"), "steps": strings("steps"),
+            "link": data["link"] if isinstance(data.get("link"), str) and re.match(r"https?://", data["link"], re.I) else ""}
+
+
+def read_saved(path):
+    """What was saved in a file, or {}. A damaged file is kept under another name instead of being written over."""
+    try:
+        data = json.loads(path.read_text(encoding="utf-8"))
+        return data if isinstance(data, dict) else {}
+    except FileNotFoundError:
+        pass
+    except (OSError, ValueError):
+        try:
+            path.replace(path.with_suffix(".damaged.json"))
+        except OSError:
+            pass
+    return {}
+
+
+def write_saved(path, data):
+    path.parent.mkdir(parents=True, exist_ok=True)
+    tmp = path.with_suffix(".tmp")
+    tmp.write_text(json.dumps(data, indent=1), encoding="utf-8")
+    os.replace(str(tmp), str(path))
 
 
 def load_meals(path):
@@ -233,32 +354,24 @@ class Planner:
     """Everything the user has chosen, saved after every change."""
 
     def __init__(self, meals, save_path):
-        self.meals = meals
+        self.meals = OrderedDict(meals)     # the built-in ones and the user's own
         self.path = Path(save_path)
+        # A file of its own, so starting a fresh plan or going back to an older version can't lose recipes.
+        self.book_path = self.path.with_name("recipes.json")
+        self.built_in_foods = {i.name for m in meals.values() for i in m.ingredients}
+        self.favorites = []     # names of meals
         self.mains, self.extras, self.picks, self.got = [], [], [], []
         self.people = WRITTEN_FOR
         self.leave_out = []     # keys from LEAVE_OUT, or words the user typed
         self.items = []         # the user's own items: {"name": ..., "like": a MAINS or EXTRAS key, or ""}
         self.items_on = []      # names of the ones on hand now
-        self.foods = sorted({i.name for m in meals.values() for i in m.ingredients}, key=str.lower)
+        self.load_book()
         self.week = {d: {m: None for m in MEALS} for d in DAYS}
         self.load()
 
     # saving -----------------------------------------------------------------
     def load(self):
-        try:
-            data = json.loads(self.path.read_text(encoding="utf-8"))
-        except FileNotFoundError:
-            return
-        except (OSError, ValueError):
-            # Keep the damaged file instead of writing over it.
-            try:
-                self.path.replace(self.path.with_suffix(".damaged.json"))
-            except OSError:
-                pass
-            return
-        if not isinstance(data, dict):
-            return
+        data = read_saved(self.path)
 
         def strings(key):
             value = data.get(key)
@@ -269,7 +382,7 @@ class Planner:
         people = data.get("people")
         if type(people) is int and 1 <= people <= MOST_PEOPLE:
             self.people = people
-        self.leave_out = [x for x in strings("leave_out") if x in LEAVE_OUT or self.foods_named(x)]
+        self.leave_out = [x for x in strings("leave_out") if x in LEAVE_OUT or words(x)]
         items = data.get("items")
         for i in items if isinstance(items, list) else []:
             if isinstance(i, dict) and isinstance(i.get("name"), str) and i.get("like") in ["", *MAINS, *EXTRAS]:
@@ -284,20 +397,90 @@ class Planner:
             for m in MEALS:
                 row = week.get(d) if isinstance(week, dict) else None
                 name = row.get(m) if isinstance(row, dict) else None
-                if self._fits(name, m):
+                if isinstance(name, str) and name in self.meals:
                     self.week[d][m] = name
 
     def _fits(self, name, meal):
         return isinstance(name, str) and name in self.meals and meal in self.meals[name].when
 
     def save(self):
-        self.path.parent.mkdir(parents=True, exist_ok=True)
-        tmp = self.path.with_suffix(".tmp")
-        tmp.write_text(json.dumps({
+        write_saved(self.path, {
             "mains": self.mains, "extras": self.extras, "picks": self.picks, "got": self.got, "week": self.week,
             "people": self.people, "leave_out": self.leave_out, "items": self.items, "items_on": self.items_on,
-        }, indent=1), encoding="utf-8")
-        os.replace(str(tmp), str(self.path))
+        })
+
+    # favorites and the user's own recipes ---------------------------------------
+    def load_book(self):
+        data = read_saved(self.book_path)
+        saved = data.get("recipes")
+        for r in saved if isinstance(saved, list) else []:
+            r = good_recipe(r)
+            if r:
+                name, n = r["name"], 2
+                while self.name_taken(r["name"]):       # a newer version may have a built-in meal with this name
+                    r["name"] = "%s (%d)" % (name, n)
+                    n += 1
+                self.meals[r["name"]] = OwnMeal(r, self.built_in_foods)
+        favorites = data.get("favorites")
+        for n in favorites if isinstance(favorites, list) else []:
+            if isinstance(n, str) and n in self.meals and n not in self.favorites:
+                self.favorites.append(n)
+        self.list_foods()
+
+    def save_book(self):
+        write_saved(self.book_path, {"favorites": self.favorites, "recipes": [m.data for m in self.own_meals()]})
+
+    def list_foods(self):
+        self.foods = sorted({i.name for m in self.meals.values() for i in m.ingredients if i.name}, key=str.lower)
+
+    def own_meals(self):
+        return [m for m in self.meals.values() if m.own]
+
+    def name_taken(self, name, but=None):
+        return any(n.lower() == name.lower() for n in self.meals if n != but)
+
+    def set_favorite(self, name, on):
+        if on and name not in self.favorites:
+            self.favorites.append(name)
+        elif not on and name in self.favorites:
+            self.favorites.remove(name)
+
+    def save_recipe(self, data, old=None):
+        """Add a recipe, or change the one called old. A new one goes in the favorites. The name must not be taken."""
+        data = good_recipe(data)
+        name = data["name"]
+        meal = OwnMeal(data, self.built_in_foods)
+        if old:
+            self.meals = OrderedDict((name, meal) if n == old else (n, m) for n, m in self.meals.items())
+            self.favorites = [name if n == old else n for n in self.favorites]
+            self.picks = [(w, name if n == old else n) for w, n in self.picks if n != old or w in meal.when]
+            for row in self.week.values():
+                for m in MEALS:
+                    row[m] = name if row[m] == old else row[m]
+        else:
+            self.meals[name] = meal
+            self.set_favorite(name, True)
+        self.list_foods()
+        return name
+
+    def delete_recipe(self, name):
+        del self.meals[name]
+        self.set_favorite(name, False)
+        self.picks = [p for p in self.picks if p[1] != name]
+        for row in self.week.values():
+            for m in MEALS:
+                row[m] = None if row[m] == name else row[m]
+        self.list_foods()
+
+    def saved_meals(self, when=None, text="", own=False):
+        """The favorites, or all of the user's own recipes, that fit a meal and the words typed."""
+        want = text.lower().split()
+        found = [m for m in (self.own_meals() if own else [self.meals[n] for n in self.favorites]) if not when or when in m.when]
+
+        def fits(m):
+            about = " ".join([m.name] + [i.line if m.own else i.name for i in m.ingredients]).lower()
+            return all(w in about for w in want)
+        return sorted(filter(fits, found), key=lambda m: m.name.lower())
 
     # ideas ------------------------------------------------------------------
     def have(self):
@@ -311,11 +494,11 @@ class Planner:
         return items
 
     def ideas(self, when):
-        have, out = self.have(), self.foods_left_out()
+        have = self.have()
         mains = set(self.mains) | {i["like"] for i in self.items_in_use() if i["like"] in MAINS}
         found = [m for m in self.meals.values()
-                 if when in m.when and (not mains or set(m.mains) & mains) and not m.uses(out)]
-        return sorted(found, key=lambda m: (len(m.missing(have)), -len(m.uses(have)), m.minutes, m.name))
+                 if when in m.when and (not mains or set(m.mains) & mains) and not self.is_left_out(m)]
+        return sorted(found, key=lambda m: (len(m.missing(have)), -len(m.uses(have)), m.minutes or 999, m.name))
 
     # things to leave out ------------------------------------------------------
     def foods_named(self, text):
@@ -333,6 +516,20 @@ class Planner:
             out.update(LEAVE_OUT[x][1] if x in LEAVE_OUT else self.foods_named(x))
         return out
 
+    def is_left_out(self, meal):
+        """Does this meal use something the user leaves out? Own recipes go by their wording too, to be careful."""
+        if not self.leave_out:
+            return False
+        if meal.uses(self.foods_left_out()):
+            return True
+        if not meal.own:
+            return False
+        look_for = [set(words(f)) for f in self.foods_left_out()]
+        for x in self.leave_out:
+            typed = words(x)
+            look_for += [set(typed)] + IN_WORDS.get(x, []) + (IN_WORDS.get(typed[0], []) if len(typed) == 1 else [])
+        return any(mentions(line, look_for) for line in [meal.name] + [i.line for i in meal.ingredients])
+
     def add_leave_out(self, text):
         """Leave out a typed food. Returns False when no meal uses it."""
         want = words(text)
@@ -347,18 +544,16 @@ class Planner:
 
     def drop_left_out(self):
         """Unpick anything that is now left out. Meals already in the week stay until the user agrees."""
-        out = self.foods_left_out()
         self.mains = [m for m in self.mains if not self.hidden(m)]
         self.extras = [e for e in self.extras if not self.hidden(e)]
-        self.picks = [p for p in self.picks if not self.meals[p[1]].uses(out)]
+        self.picks = [p for p in self.picks if not self.is_left_out(self.meals[p[1]])]
 
     def hidden(self, key):
         foods = self.covered(key)
         return bool(foods) and set(foods) <= self.foods_left_out()
 
     def week_left_out(self):
-        out = self.foods_left_out()
-        return [(d, m, n) for d, m, n in self.planned() if self.meals[n].uses(out)]
+        return [(d, m, n) for d, m, n in self.planned() if self.is_left_out(self.meals[n])]
 
     # the user's own items -------------------------------------------------------
     @staticmethod
@@ -448,23 +643,27 @@ class Planner:
         """Returns ({aisle: [(name, text)]}, [things on hand], [staples])."""
         totals, staples = OrderedDict(), set()
         for _, _, name in self.planned():
-            for i in self.meals[name].ingredients:
+            meal = self.meals[name]
+            for i in meal.ingredients:
+                if meal.own and (i.heading or i.water):
+                    continue
                 if i.staple:
                     staples.add(i.name)
                 else:
                     units = totals.setdefault(i.name, OrderedDict())
-                    units[i.unit] = units.get(i.unit, 0) + (i.qty or 0)
+                    units[i.unit] = units.get(i.unit, 0) + (i.qty or 0) * self.people / meal.serves
         have = self.have()
         aisles = OrderedDict((a, []) for a in list(AISLES) + [OTHER_AISLE])
         on_hand = []
         for name, units in totals.items():
             parts = []
             for unit, qty in units.items():
-                qty = qty * self.people / WRITTEN_FOR
+                if not qty:
+                    continue            # "lettuce, for serving" has no amount
                 if unit in ("cup", "tbsp", "tsp"):
                     qty = max(0.25, near(qty))
                 else:
-                    qty = up(qty, 0.25 if unit == "lb" else 1)
+                    qty = up(qty, 0.25 if unit in ("lb", "kg", "l") else 1)
                 if unit:
                     word = UNIT_PLURAL.get(unit, unit) if qty > 1 else UNIT_SINGULAR.get(unit, unit)
                     parts.append("%s %s" % (number_text(qty), word))
@@ -472,14 +671,13 @@ class Planner:
                     parts.append(number_text(qty))
             label = list_name(name)
             label = label[0].upper() + label[1:]
-            line = "%s (%s)" % (label, " + ".join(parts))
+            line = "%s (%s)" % (label, " + ".join(parts)) if parts else label
             if name in have:
                 for item, _ in self.swaps([name])[:1]:
                     line += ", using your " + item.lower()
                 on_hand.append((name, line))
             else:
-                aisle = next((a for a, items in AISLES.items() if name in items), OTHER_AISLE)
-                aisles[aisle].append((name, line))
+                aisles[aisle_of(name)].append((name, line))
         for a in aisles:
             aisles[a].sort(key=lambda x: x[1].lower())
         return (OrderedDict((a, v) for a, v in aisles.items() if v), sorted(on_hand, key=lambda x: x[1].lower()),

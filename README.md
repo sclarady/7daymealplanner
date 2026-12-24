@@ -2,13 +2,15 @@
 
 Pick the food you have, get meal ideas, and plan breakfast, lunch and dinner for the week. It makes the shopping list for you.
 
-Runs on **Linux Mint** (and Ubuntu, Kubuntu and Debian) and **Windows 10 and 11**. It works without internet (only the check for a new version uses it) and comes with 162 meal ideas, each with a simple recipe.
+Runs on **Linux Mint** (and Ubuntu, Kubuntu and Debian) and **Windows 10 and 11**. It works without internet (only adding a recipe from the web and the check for a new version use it) and comes with 162 meal ideas, each with a simple recipe.
 
 ## What it does
 
 - Finds ideas by main item: hamburger, chicken, turkey, steak or roast, pork, ham, bacon, sausage, fish, shrimp, eggs, beans or no meat.
 - Shows what else each meal needs, and puts the ones you are closest to making at the top.
 - Lets you pick 1 to 7 meals at a time, or picks them for you.
+- Keeps your favorites, so you can add them to any week.
+- Saves recipes from the web, or ones you write in yourself.
 - Leaves out foods you don't like.
 - Lets you add your own items, such as venison used like hamburger.
 - Changes ingredient amounts to feed 1 to 20 people.
@@ -49,15 +51,28 @@ To update, install the newer version over the old one. Your plan stays.
 
 To plan just one meal, open **My week** and click an empty spot. Click a meal that is already there to see the recipe, change it or take it off.
 
+### Favorites and your own recipes
+
+- **Keep a meal:** click the heart on it. Click again to take it out.
+- **Use a favorite:** open **Favorites** and click **Add to a day**, or **Pick** a few and click **Add to my week**.
+- **Save a recipe from the web:** copy the link of the recipe page. In **Favorites**, click **Add from the web**, paste it and click **Get recipe**. Check it, then save it.
+- **Write one in:** click **Write my own**. Put one ingredient on each line, such as `1 1/2 cups milk`.
+- **Change or delete a recipe of yours:** open the recipe and use the buttons at the bottom.
+
+Your recipes also show up in **Find meals** and go on the shopping list. Set **Feeds** to the number the recipe is written for so the amounts come out right.
+
+Some sites do not let programs read their pages, and posts on Facebook or Pinterest often have no recipe in them. For those, copy the words and paste them into **Write my own**.
+
 **Foods to leave out** is above the meal ideas. **Add your own item** is at the bottom of the list on the left.
 
 ## Good to know
 
-- Recipes are written for 4 people. When you pick another number, the ingredient amounts change but the cooking steps do not. A note on the recipe reminds you.
-- Leaving out a food goes by ingredient names only. **For an allergy, always check the labels too.** Worcestershire sauce, for example, often contains anchovies.
+- The built-in recipes are written for 4 people. When you pick another number, the ingredient amounts change but the cooking steps do not. A note on the recipe reminds you.
+- Leaving out a food goes by ingredient names only, and by the wording in your own recipes. **For an allergy, always check the labels too.** Worcestershire sauce, for example, often contains anchovies.
 - Your plan saves by itself. To back it up, copy the file below. To start fresh, close the program and delete it.
   - Linux: `~/.local/share/seven-day-meals/plan.json`
   - Windows: `%LOCALAPPDATA%\seven-day-meals\plan.json`
+- Your favorites and recipes are in `recipes.json` in the same folder. Copy that one too. Starting a new week never changes it.
 
 ## Add meals to the built-in list
 
@@ -88,6 +103,7 @@ It is written in Python 3 with PyQt5.
 sudo apt install python3-pyqt5        # needed once (on Windows: pip install PyQt5==5.15.11)
 python3 app/main.py                   # run without installing
 python3 tests/test_core.py            # test the planning rules
+python3 tests/test_recipes.py         # test reading recipes
 python3 tests/test_updates.py         # test the check for a new version
 python3 tests/test_ui.py              # click through the window
 sh packaging/linux/build-deb.sh       # build the .deb into the out folder
@@ -97,7 +113,7 @@ The Windows installer is built on GitHub. Every push builds and tests both insta
 
 | Folder | What is in it |
 | --- | --- |
-| `app` | The program: `main.py` is the window, `core.py` is the planning, `meals.txt` is the meals |
+| `app` | The program: `main.py` is the window, `core.py` is the planning, `lines.py` reads ingredient lines, `web.py` gets recipes from web pages, `meals.txt` is the meals |
 | `packaging` | What builds the Linux and Windows installers |
 | `tests` | Tests |
 

@@ -3,26 +3,32 @@
 import html
 import os
 import sys
+import threading
 from datetime import date
 from pathlib import Path
 
-from PyQt5.QtCore import QStandardPaths, Qt, QTimer, QUrl
-from PyQt5.QtGui import QColor, QDesktopServices, QFont, QIcon, QPalette, QTextDocument
+from PyQt5.QtCore import QStandardPaths, Qt, QTimer, QUrl, pyqtSignal
+from PyQt5.QtGui import QColor, QDesktopServices, QFont, QIcon, QPainter, QPainterPath, QPalette, QPen, QTextDocument
 from PyQt5.QtPrintSupport import QPrintDialog, QPrinter
 from PyQt5.QtWidgets import (
     QApplication, QButtonGroup, QCheckBox, QComboBox, QCompleter, QDialog, QFrame, QGridLayout, QHBoxLayout,
-    QLabel, QLineEdit, QMenu, QMessageBox, QPushButton, QScrollArea, QSizePolicy, QSpinBox, QStackedWidget, QTextBrowser,
+    QLabel, QLineEdit, QMenu, QMessageBox, QPlainTextEdit, QPushButton, QScrollArea, QSizePolicy, QSpinBox, QStackedWidget, QTextBrowser,
     QVBoxLayout, QWidget)
 
-from core import DAYS, EXTRAS, LEAVE_OUT, MAINS, MAX_PICKS, MEALS, MOST_PEOPLE, WRITTEN_FOR, Planner, list_name, load_meals, words
+from core import (
+    DAYS, EXTRAS, LEAVE_OUT, LONGEST_NAME, MAINS, MAX_PICKS, MEALS, MOST_MINUTES, MOST_PEOPLE, MOST_SERVED, WRITTEN_FOR,
+    Planner, list_name, load_meals, words)
 from updates import PAGE as DOWNLOAD_PAGE, Updates
+from web import RecipeError, clean_link, get_recipe
 
 APP_NAME = "7 Day Meal Planner"
-VERSION = "1.3.0"
+VERSION = "1.4.0"
 HERE = Path(__file__).resolve().parent
 INK, SOFT, PINE, LINE, PAGE = "#1E2B26", "#55655D", "#1F5C4A", "#CBD8D0", "#EDF3EF"
 # Breakfast is yolk, lunch is greens, dinner is plum, everywhere in the app.
 TINT = {"Breakfast": ("#FBE7B4", "#8A5A00"), "Lunch": ("#D5EACF", "#2F6B2C"), "Dinner": ("#EBD8E8", "#6B2F63")}
+HEART = "#C2334D"
+FIND, FAVORITES, WEEK, SHOP = range(4)      # the pages, in order
 
 STYLE = """
 * { font-size: 15px; color: %(INK)s; }
@@ -65,6 +71,14 @@ QMenu::item:selected { background: %(PINE)s; color: white; }
 QTextBrowser { background: white; border: 1px solid %(LINE)s; border-radius: 10px; padding: 10px; }
 QLineEdit { background: white; border: 1px solid #A9BBB0; border-radius: 8px; padding: 8px; }
 QLineEdit:focus { border: 2px solid %(PINE)s; padding: 7px; }
+QPlainTextEdit { background: white; border: 1px solid #A9BBB0; border-radius: 8px; padding: 4px; }
+QPlainTextEdit:focus { border: 2px solid %(PINE)s; padding: 3px; }
+#heart { border: 1px solid transparent; background: transparent; padding: 0; }
+#heart:hover { background: #F8E9EC; }
+#heart:focus { border: 2px solid %(PINE)s; }
+#segAll, #segMine { font-size: 16px; font-weight: 700; padding: 10px 14px; }
+#segAll:checked, #segMine:checked { background: %(PINE)s; color: white; border-color: %(PINE)s; }
+#warn { color: #8A3A00; font-weight: 600; }
 QCheckBox { spacing: 10px; padding: 5px; }
 QToolTip { background: white; color: %(INK)s; border: 1px solid %(LINE)s; }
 """ % globals()
@@ -141,6 +155,39 @@ class WrapButton(QPushButton):
         words.setAttribute(Qt.WA_TransparentForMouseEvents)
         box.addWidget(words)
         self.clicked.connect(lambda *_: click(self))
+
+
+class HeartButton(QPushButton):
+    """A heart that is filled in for a favorite. Drawn here, so it looks the same with any font."""
+
+    def __init__(self, name, on, click):
+        super().__init__()
+        self.meal = name
+        self.setObjectName("heart")
+        self.setCheckable(True)
+        self.setFixedSize(36, 36)
+        self.setCursor(Qt.PointingHandCursor)
+        self.toggled.connect(self.describe)
+        self.setChecked(on)
+        self.describe(on)
+        self.clicked.connect(lambda on: click(name, on))
+
+    def describe(self, on):
+        self.setToolTip("Take out of favorites" if on else "Save to favorites")
+        self.setAccessibleName(("Take %s out of favorites" if on else "Save %s to favorites") % self.meal)
+
+    def paintEvent(self, event):
+        super().paintEvent(event)
+        p = QPainter(self)
+        p.setRenderHint(QPainter.Antialiasing)
+        p.translate(self.width() / 2, self.height() / 2 + 1)
+        shape = QPainterPath()
+        shape.moveTo(0, 8)
+        shape.cubicTo(-14, -1, -9, -11, 0, -5)
+        shape.cubicTo(9, -11, 14, -1, 0, 8)
+        p.setPen(QPen(QColor(HEART if self.isChecked() else SOFT), 1.8))
+        p.setBrush(QColor(HEART) if self.isChecked() else Qt.NoBrush)
+        p.drawPath(shape)
 
 
 class CardGrid(QWidget):
@@ -293,8 +340,7 @@ class LeaveOutDialog(ListDialog):
     def refresh(self):
         self.show_rows([(w[0].upper() + w[1:], lambda w=w: self.remove(w))
                         for w in self.p.leave_out if w not in LEAVE_OUT])
-        out = self.p.foods_left_out()
-        gone = sum(bool(m.uses(out)) for m in self.p.meals.values())
+        gone = sum(self.p.is_left_out(m) for m in self.p.meals.values())
         self.message.setText("%d of %d meals are still in the ideas." % (len(self.p.meals) - gone, len(self.p.meals)))
 
 
@@ -353,6 +399,225 @@ class ItemsDialog(ListDialog):
                 text += " (used like %s)" % (MAINS[i["like"]][0] if i["like"] in MAINS else i["like"]).lower()
             rows.append((text, lambda n=i["name"]: self.remove(n)))
         self.show_rows(rows)
+
+
+def tell(parent, text):
+    """A message that shows names from recipes as they are, whatever is in them."""
+    box = QMessageBox(QMessageBox.Information, APP_NAME, "", QMessageBox.Ok, parent)
+    box.setTextFormat(Qt.PlainText)
+    box.setText(text)
+    box.exec_()
+
+
+def sure(parent, text, yes, no):
+    box = QMessageBox(QMessageBox.Question, APP_NAME, "", parent=parent)
+    box.setTextFormat(Qt.PlainText)
+    box.setText(text)
+    go = box.addButton(yes, QMessageBox.AcceptRole)
+    stay = box.addButton(no, QMessageBox.RejectRole)
+    box.setDefaultButton(stay)
+    box.setEscapeButton(stay)
+    box.exec_()
+    return box.clickedButton() is go
+
+
+class RecipeDialog(QDialog):
+    """The form for a person's own recipe. What they typed is in self.answer after Save."""
+
+    def __init__(self, planner, parent, title, data=None, old=None, note=""):
+        super().__init__(parent)
+        self.p, self.old, self.answer = planner, old, None
+        data = data or {}
+        self.setWindowTitle(title)
+        room = QApplication.primaryScreen().availableGeometry()
+        self.resize(min(860, room.width() - 40), min(680, room.height() - 60))
+        box = QVBoxLayout(self)
+        box.setContentsMargins(20, 18, 20, 18)
+        box.setSpacing(10)
+        box.addWidget(label(title, "h1"))
+        if note:
+            box.addWidget(label(note, "soft", True))
+        self.name = QLineEdit(data.get("name", ""))
+        self.name.setMaxLength(LONGEST_NAME)
+        self.name.setPlaceholderText("Name of the meal")
+        self.name.setAccessibleName("Name of the meal")
+        self.name.setCursorPosition(0)
+        box.addWidget(self.name)
+        row = QHBoxLayout()
+        row.addWidget(label("Good for"))
+        self.when = {}
+        for m in MEALS:
+            c = QCheckBox(m)
+            c.setChecked(m in (data.get("when") or ["Dinner"]))
+            self.when[m] = c
+            row.addWidget(c)
+        row.addStretch()
+        row.addWidget(label("Feeds"))
+        self.serves = self.number(1, MOST_SERVED, data.get("serves") or WRITTEN_FOR, "How many people the recipe feeds")
+        row.addWidget(self.serves)
+        row.addSpacing(10)
+        row.addWidget(label("Minutes"))
+        self.minutes = self.number(0, MOST_MINUTES, data.get("minutes") or 0, "Minutes to make it")
+        self.minutes.setSpecialValueText("Not sure")
+        self.minutes.setSingleStep(5)
+        self.minutes.setMinimumWidth(110)
+        row.addWidget(self.minutes)
+        box.addLayout(row)
+        sides = QHBoxLayout()
+        sides.setSpacing(12)
+        self.ingredients = self.writing(sides, "Ingredients, one on each line", data.get("ingredients"),
+                                        "1 1/2 cups milk\n2 lb ground beef\n1 onion, chopped")
+        self.steps = self.writing(sides, "Steps, one on each line", data.get("steps"),
+                                  "Brown the beef and drain it.\nAdd the onion and cook until soft.")
+        box.addLayout(sides, 1)
+        self.link = QLineEdit(data.get("link", ""))
+        self.link.setPlaceholderText("Link to the web page, if there is one")
+        self.link.setAccessibleName("Link to the web page")
+        self.link.setCursorPosition(0)
+        box.addWidget(self.link)
+        self.message = label("", "warn", True)
+        self.message.hide()
+        box.addWidget(self.message)
+        row = QHBoxLayout()
+        row.addStretch()
+        cancel = button("Cancel", self.reject)
+        cancel.setAutoDefault(False)
+        row.addWidget(cancel)
+        self.save_button = button("Save recipe", self.save, "go")
+        self.save_button.setAutoDefault(False)
+        row.addWidget(self.save_button)
+        box.addLayout(row)
+        self.before = self.typed()
+
+    def number(self, least, most, value, about):
+        n = QSpinBox()
+        n.setRange(least, most)
+        n.setValue(value)
+        n.setMinimumSize(76, 38)
+        n.setAccessibleName(about)
+        return n
+
+    def writing(self, sides, title, lines, hint):
+        box = QVBoxLayout()
+        box.addWidget(label(title, "h2"))
+        t = QPlainTextEdit("\n".join(lines or []))
+        t.setPlaceholderText(hint)
+        t.setAccessibleName(title)
+        t.setTabChangesFocus(True)
+        box.addWidget(t)
+        sides.addLayout(box, 1)
+        return t
+
+    def typed(self):
+        return {"name": " ".join(self.name.text().split()), "when": [m for m in MEALS if self.when[m].isChecked()],
+                "serves": self.serves.value(), "minutes": self.minutes.value(),
+                "ingredients": [l.strip() for l in self.ingredients.toPlainText().splitlines() if l.strip()],
+                "steps": [l.strip() for l in self.steps.toPlainText().splitlines() if l.strip()],
+                "link": self.link.text().strip()}
+
+    def stop(self, text, where):
+        self.message.setText(text)
+        self.message.show()
+        where.setFocus()
+
+    def save(self):
+        data = self.typed()
+        if not data["name"]:
+            return self.stop("Give the meal a name.", self.name)
+        if self.p.name_taken(data["name"], self.old):
+            return self.stop('There is already a meal called "%s". Change the name a little.' % data["name"], self.name)
+        if not data["when"]:
+            return self.stop("Pick breakfast, lunch or dinner. You can pick more than one.", self.when["Dinner"])
+        if data["link"]:
+            data["link"] = clean_link(data["link"])
+            if not data["link"]:
+                return self.stop("That link does not look right. Fix it or leave it empty.", self.link)
+        self.answer = data
+        self.accept()
+
+    def reject(self):
+        if self.typed() == self.before or sure(self, "Close without saving this recipe?", "Close it", "Keep writing"):
+            super().reject()
+
+
+class LinkDialog(QDialog):
+    """Asks for a link and gets the recipe from that page."""
+    came = pyqtSignal(object, str)      # the recipe or None, and what went wrong
+
+    def __init__(self, parent):
+        super().__init__(parent)
+        self.recipe, self.write_it = None, False
+        self.setWindowTitle("Add from the web")
+        self.setMinimumWidth(580)
+        box = QVBoxLayout(self)
+        box.setContentsMargins(20, 18, 20, 18)
+        box.setSpacing(10)
+        box.addWidget(label("Add from the web", "h1"))
+        box.addWidget(label("Copy the link of a recipe page and paste it here. You can check the recipe and change it "
+                            "before it is saved.", "soft", True))
+        self.line = QLineEdit()
+        self.line.setPlaceholderText("Paste the link here")
+        self.line.setAccessibleName("Link to the recipe page")
+        copied = clean_link(QApplication.clipboard().text().strip()[:2000]) if "://" in QApplication.clipboard().text() else ""
+        self.line.setText(copied)
+        self.line.selectAll()
+        self.line.returnPressed.connect(self.look)
+        box.addWidget(self.line)
+        self.message = label("", "", True)
+        box.addWidget(self.message)
+        row = QHBoxLayout()
+        self.write = button("Write it in myself", self.write_in)
+        self.write.hide()
+        row.addWidget(self.write)
+        row.addStretch()
+        cancel = button("Cancel", self.reject)
+        self.get = button("Get recipe", self.look, "go")
+        for b in (self.write, cancel, self.get):
+            b.setAutoDefault(False)
+        row.addWidget(cancel)
+        row.addWidget(self.get)
+        box.addLayout(row)
+        self.came.connect(self.finish)
+
+    def look(self):
+        if not self.get.isEnabled():
+            return
+        self.link = clean_link(self.line.text())
+        if not self.link:
+            self.message.setText("That does not look like a link. It should start with https://")
+            return
+        self.get.setEnabled(False)
+        self.line.setEnabled(False)
+        self.write.hide()
+        self.message.setText("Getting the recipe...")
+        threading.Thread(target=self.work, args=(self.link,), daemon=True).start()
+
+    def work(self, link):
+        try:
+            answer = (get_recipe(link), "")
+        except RecipeError as err:
+            answer = (None, str(err))
+        except Exception as err:
+            print("Recipe page: %r" % err, file=sys.stderr)
+            answer = (None, "The recipe on that page could not be read.")
+        try:
+            self.came.emit(*answer)
+        except RuntimeError:
+            pass                        # closed meanwhile
+
+    def finish(self, recipe, problem):
+        if recipe:
+            self.recipe = dict(recipe, link=self.link)
+            self.accept()
+            return
+        self.get.setEnabled(True)
+        self.line.setEnabled(True)
+        self.message.setText(problem + " You can also copy the words from the page and paste them in yourself.")
+        self.write.show()
+
+    def write_in(self):
+        self.recipe, self.write_it = {"link": self.link}, True
+        self.accept()
 
 
 class AboutDialog(QDialog):
@@ -421,6 +686,8 @@ class Window(QWidget):
         self.when = "Dinner"
         self.target = None      # (day, meal) while choosing for one spot in the week
         self.pick_buttons = {}
+        self.saved_buttons = {}     # the same, on the Favorites page
+        self.saved_kind = "All"     # which button is on there: All, a meal, or Mine
         self.save_warned = False
         self.setObjectName("page")
         self.setAttribute(Qt.WA_StyledBackground)
@@ -430,10 +697,12 @@ class Window(QWidget):
         root.setSpacing(0)
         root.addWidget(self.build_top())
         root.addWidget(self.build_update_bar())
+        root.addWidget(self.build_banner())
         self.stack = QStackedWidget()
-        for page in (self.build_find(), self.build_week(), self.build_shop()):
+        for page in (self.build_find(), self.build_favorites(), self.build_week(), self.build_shop()):
             self.stack.addWidget(page)
         root.addWidget(self.stack, 1)
+        root.addWidget(self.build_tray())
         self.refresh_ideas()
         self.refresh_tray()
         self.go_to(0)
@@ -444,7 +713,7 @@ class Window(QWidget):
         row.addWidget(label(APP_NAME, "brand"))
         row.addSpacing(24)
         self.nav = QButtonGroup(self)
-        for i, text in enumerate(("Find meals", "My week", "Shopping list")):
+        for i, text in enumerate(("Find meals", "Favorites", "My week", "Shopping list")):
             b = button(text, lambda i=i: self.go_to(i), "nav", True)
             self.nav.addButton(b, i)
             row.addWidget(b)
@@ -502,21 +771,27 @@ class Window(QWidget):
         self.p.people = n
         self.people_word.setText(self.people_text().split()[1])
         self.save()
-        if self.stack.currentIndex() == 2:
+        if self.stack.currentIndex() == SHOP:
             self.refresh_shop()
 
     def go_to(self, i):
-        if i != 0 and self.target:
+        if i not in (FIND, FAVORITES) and self.target:
             self.stop_target()
         self.nav.button(i).setChecked(True)
-        if i == 1:
+        if i == FAVORITES:
+            self.refresh_favorites()
+        elif i == WEEK:
             self.refresh_week()
-        elif i == 2:
+        elif i == SHOP:
             self.refresh_shop()
         self.stack.setCurrentIndex(i)
+        self.tray.setVisible(i in (FIND, FAVORITES) and not self.target)
 
-    def save(self):
+    def save(self, book=False):
+        """Save the plan, and the favorites and recipes too when they changed."""
         try:
+            if book:
+                self.p.save_book()
             self.p.save()
         except OSError as err:
             if not self.save_warned:
@@ -537,13 +812,6 @@ class Window(QWidget):
         right = QVBoxLayout()
         right.setContentsMargins(20, 16, 8, 0)
         right.setSpacing(12)
-        self.banner, brow = frame("banner", QHBoxLayout, (14, 8, 8, 8))
-        self.banner_text = label("", "h2")
-        brow.addWidget(self.banner_text, 1)
-        brow.addWidget(button("Cancel", lambda: self.go_to(1)))
-        self.banner.hide()
-        right.addWidget(self.banner)
-
         row = QHBoxLayout()
         self.segments = QButtonGroup(self)
         for m in MEALS:
@@ -575,8 +843,17 @@ class Window(QWidget):
         right.addWidget(self.idea_scroll, 1)
         middle.addLayout(right, 1)
         outer.addLayout(middle, 1)
-        outer.addWidget(self.build_tray())
         return page
+
+    def build_banner(self):
+        self.banner, box = frame("clear", QHBoxLayout, (20, 12, 20, 0))
+        inside, row = frame("banner", QHBoxLayout, (14, 8, 8, 8))
+        self.banner_text = label("", "h2")
+        row.addWidget(self.banner_text, 1)
+        row.addWidget(button("Cancel", lambda: self.go_to(WEEK)))
+        box.addWidget(inside)
+        self.banner.hide()
+        return self.banner
 
     def build_side(self):
         side, sbox = frame("side")
@@ -633,12 +910,8 @@ class Window(QWidget):
         self.refresh_choices()
         planned = self.p.week_left_out()
         if planned:
-            ask = QMessageBox(QMessageBox.Question, APP_NAME, "These meals in your week use something you left out:\n\n%s"
-                              % "\n".join("%s %s: %s" % (d, m.lower(), n) for d, m, n in planned), parent=self)
-            yes = ask.addButton("Take them off", QMessageBox.AcceptRole)
-            ask.setEscapeButton(ask.addButton("Keep them", QMessageBox.RejectRole))
-            ask.exec_()
-            if ask.clickedButton() is yes:
+            if sure(self, "These meals in your week use something you left out:\n\n%s"
+                    % "\n".join("%s %s: %s" % (d, m.lower(), n) for d, m, n in planned), "Take them off", "Keep them"):
                 for day, meal, _ in planned:
                     self.p.week[day][meal] = None
                 self.save()
@@ -714,12 +987,25 @@ class Window(QWidget):
         self.idea_scroll.verticalScrollBar().setValue(0)
         self.sync_picks()
 
-    def card(self, meal, have):
+    def card(self, meal, have, saved=False):
         f, box = frame("card", QVBoxLayout, (14, 12, 14, 12), 6)
-        box.addWidget(label(meal.name, "cardname", True))
-        box.addWidget(label(meal.time_text, "soft"))
+        row = QHBoxLayout()
+        row.addWidget(label(meal.name, "cardname", True), 1)
+        row.addWidget(HeartButton(meal.name, meal.name in self.p.favorites, self.set_favorite), 0, Qt.AlignTop)
+        box.addLayout(row)
+        about = [meal.time_text] if meal.time_text else []
+        if saved:
+            about.append(" or ".join(meal.when).lower())
+        if meal.own:
+            about.append("your recipe")
+        text = ", ".join(about)
+        box.addWidget(label(text[:1].upper() + text[1:], "soft", True))
+        if saved and self.p.is_left_out(meal):
+            box.addWidget(label("Has a food you leave out", "warn", True))
         need = [list_name(n) for n in meal.missing(have)]
-        if not need:
+        if not meal.ingredients:
+            text = "No ingredients written down"
+        elif not need:
             text = "You have what you need"
         else:
             text = "Also needs: " + ", ".join(need[:5]) + (" and %d more" % (len(need) - 5) if len(need) > 5 else "")
@@ -727,21 +1013,31 @@ class Window(QWidget):
         box.addStretch()
         row = QHBoxLayout()
         row.addWidget(button("Recipe", lambda: self.show_recipe(meal.name)))
-        pick = button("Pick", lambda: self.pick(meal.name), "pick", True)
+        if saved and not self.target:
+            day = button("Add to a day", lambda: self.day_menu(day, meal))
+            day.setAccessibleName("Add %s to a day" % meal.name)
+            row.addWidget(day, 1)
+            box.addLayout(row)
+            row = QHBoxLayout()
+        if saved:
+            pick = button("Pick", lambda: self.pick_saved(pick, meal), "pick", True)
+            self.saved_buttons[meal.name] = pick
+        else:
+            pick = button("Pick", lambda: self.pick(meal.name), "pick", True)
+            self.pick_buttons[meal.name] = pick
         pick.setAccessibleName("Pick " + meal.name)
-        self.pick_buttons[meal.name] = pick
         row.addWidget(pick, 1)
         box.addLayout(row)
         return f
 
-    def pick(self, name):
+    def pick(self, name, when=None):
         if self.target:
             day, meal = self.target
             self.p.week[day][meal] = name
             self.save()
-            self.go_to(1)
+            self.go_to(WEEK)
             return
-        if not self.p.toggle_pick(self.when, name):
+        if not self.p.toggle_pick(when or self.when, name):
             self.tray_title.setText("That's 7 already. Click one below to take it off, or add these to your week.")
         else:
             self.save()
@@ -751,6 +1047,11 @@ class Window(QWidget):
     def sync_picks(self):
         for name, b in self.pick_buttons.items():
             on = not self.target and (self.when, name) in self.p.picks
+            b.setChecked(on)
+            b.setText("Picked" if on else "Pick")
+        picked = {name for _, name in self.p.picks}
+        for name, b in self.saved_buttons.items():
+            on = not self.target and name in picked
             b.setChecked(on)
             b.setText("Picked" if on else "Pick")
 
@@ -799,7 +1100,183 @@ class Window(QWidget):
             QMessageBox.information(self, APP_NAME, "%d added. %d did not fit because those days are already planned, "
                                     "so %s still in your picks." % (placed, left, "it is" if left == 1 else "they are"))
         if placed:
-            self.go_to(1)
+            self.go_to(WEEK)
+
+    # favorites -----------------------------------------------------------------
+    def build_favorites(self):
+        page = QWidget()
+        box = QVBoxLayout(page)
+        box.setContentsMargins(20, 16, 8, 0)
+        box.setSpacing(12)
+        row = QHBoxLayout()
+        self.saved_segments = QButtonGroup(self)
+        self.saved_choices = {}
+        for key, text in [("All", "All favorites")] + [(m, m) for m in MEALS] + [("Mine", "My recipes")]:
+            b = button(text, lambda key=key: self.set_saved_kind(key), "seg" + key, True)
+            self.saved_segments.addButton(b)
+            self.saved_choices[key] = b
+            row.addWidget(b)
+        self.saved_choices["All"].setChecked(True)
+        row.addStretch()
+        row.addWidget(button("Add from the web", self.add_from_web, "go"))
+        row.addWidget(button("Write my own", self.write_own, "go"))
+        row.addSpacing(12)
+        box.addLayout(row)
+        row = QHBoxLayout()
+        self.saved_found = label("", "h2", True)
+        row.addWidget(self.saved_found, 1)
+        self.search = QLineEdit()
+        self.search.setPlaceholderText("Search by name or ingredient")
+        self.search.setAccessibleName("Search by name or ingredient")
+        self.search.setClearButtonEnabled(True)
+        self.search.setFixedWidth(300)
+        self.search.textChanged.connect(lambda *_: self.refresh_favorites())
+        row.addWidget(self.search)
+        row.addSpacing(12)
+        box.addLayout(row)
+        self.saved_grid = CardGrid()
+        self.saved_scroll = scroller(self.saved_grid)
+        box.addWidget(self.saved_scroll, 1)
+        return page
+
+    def set_saved_kind(self, key):
+        self.saved_kind = key
+        self.refresh_favorites()
+
+    def refresh_favorites(self, said=""):
+        """Show the favorites again. said is a message to show instead of the count."""
+        kind, text = self.saved_kind, self.search.text()
+        when = self.target[1] if self.target else kind if kind in MEALS else None
+        for key, b in self.saved_choices.items():
+            b.setEnabled(not self.target or key in (when, "Mine"))
+            b.setChecked(key == ("Mine" if kind == "Mine" else when or "All"))
+        found = self.p.saved_meals(when, text, kind == "Mine")
+        what = ("recipe" if kind == "Mine" else "favorite") + ("" if len(found) == 1 else "s")
+        if said:
+            self.saved_found.setText(said)
+        elif found:
+            self.saved_found.setText("%d %s" % (len(found), what))
+        elif text.strip():
+            self.saved_found.setText('Nothing here matches "%s".' % text.strip())
+        elif kind == "Mine":
+            self.saved_found.setText("No recipes of your own here yet. Add one from the web, or write it in yourself.")
+        else:
+            self.saved_found.setText("No %sfavorites yet. Click the heart on any meal to keep it here." % (
+                when.lower() + " " if when else ""))
+        have = self.p.have()
+        self.saved_buttons = {}
+        self.saved_grid.show_cards([self.card(m, have, True) for m in found])
+        self.sync_picks()
+
+    def refresh_meals(self, said=""):
+        """Show the ideas and favorites again after a heart or a recipe changed."""
+        at = self.idea_scroll.verticalScrollBar().value()
+        self.refresh_ideas()
+        QTimer.singleShot(0, lambda: self.idea_scroll.verticalScrollBar().setValue(at))
+        self.refresh_tray()
+        self.refresh_favorites(said)
+        if self.stack.currentIndex() == WEEK:
+            self.refresh_week()
+
+    def set_favorite(self, name, on):
+        self.p.set_favorite(name, on)
+        self.save(True)
+        # Showing the cards again deletes the heart being clicked, so wait until the click is over.
+        QTimer.singleShot(0, self.refresh_meals)
+
+    def pick_saved(self, b, meal):
+        """Pick from the favorites. A meal that is good for more than one time of day asks which."""
+        picked = [w for w, n in self.p.picks if n == meal.name]
+        when = self.saved_kind if self.saved_kind in meal.when else None
+        if self.target or picked:
+            for w in [None] if self.target else picked:
+                self.pick(meal.name, w)
+            return
+        if not when and len(meal.when) > 1:
+            menu = QMenu(self)
+            actions = {menu.addAction("For " + m.lower()): m for m in meal.when}
+            when = actions.get(menu.exec_(b.mapToGlobal(b.rect().bottomLeft())))
+            if not when:
+                self.sync_picks()
+                return
+        self.pick(meal.name, when or meal.when[0])
+
+    def day_menu(self, b, meal):
+        menu = QMenu(self)
+        actions = {}
+        for m in meal.when:
+            part = menu.addMenu(m) if len(meal.when) > 1 else menu
+            for d in DAYS:
+                now = self.p.week[d][m]
+                text = "%s %s: %s" % (d, m.lower(), now or "open")
+                actions[part.addAction(text.replace("&", "&&"))] = (d, m)
+        spot = actions.get(menu.exec_(b.mapToGlobal(b.rect().bottomLeft())))
+        if spot:
+            QTimer.singleShot(0, lambda: self.add_to_day(meal.name, *spot))
+
+    def add_to_day(self, name, day, meal):
+        now = self.p.week[day][meal]
+        spot = "%s %s" % (day, meal.lower())
+        if now == name:
+            self.refresh_favorites("%s is already on %s." % (name, spot))
+            return
+        if now and not sure(self, "%s already has %s. Put %s there instead?" % (spot, now, name), "Replace it", "Keep it"):
+            return
+        self.p.week[day][meal] = name
+        self.save()
+        self.refresh_favorites("%s is on %s." % (name, spot))
+
+    # the user's own recipes ------------------------------------------------------
+    def add_from_web(self):
+        d = LinkDialog(self)
+        got = d.exec_() == QDialog.Accepted
+        recipe, blank = d.recipe, d.write_it
+        d.deleteLater()
+        if not got:
+            return
+        if blank:
+            note = "Copy the ingredients and steps from the page and paste them in."
+        else:
+            note = "Check that this looks right, then save it."
+            if not recipe["serves"]:
+                note += " The page did not say how many people it feeds, so set that too."
+            if not recipe["steps"]:
+                note += " No steps were found, so copy them from the page if you want them."
+        self.write_own(recipe, note)
+
+    def write_own(self, data=None, note=""):
+        self.recipe_form("Add a recipe", data, None, note)
+
+    def edit_recipe(self, name):
+        self.recipe_form("Change recipe", self.p.meals[name].data, name, "")
+
+    def recipe_form(self, title, data, old, note):
+        d = RecipeDialog(self.p, self, title, data, old, note)
+        d.exec_()
+        answer = d.answer
+        d.deleteLater()
+        if not answer:
+            return
+        name = self.p.save_recipe(answer, old)
+        self.save(True)
+        if not old and self.stack.currentIndex() == FAVORITES:
+            # Make sure the new one can be seen.
+            if self.saved_kind in MEALS and self.saved_kind not in answer["when"]:
+                self.saved_kind = "All"
+            self.search.clear()
+        self.refresh_meals("%s is saved." % name)
+
+    def delete_recipe(self, name):
+        spots = ["%s %s" % (d, m.lower()) for d, m, n in self.p.planned() if n == name]
+        text = "Delete your recipe for %s? This can't be undone." % name
+        if spots:
+            text += "\n\nIt will also come off your week: %s." % ", ".join(spots)
+        if not sure(self, text, "Delete it", "Keep it"):
+            return False
+        self.p.delete_recipe(name)
+        self.save(True)
+        self.refresh_meals("%s is deleted." % name)
+        return True
 
     # my week -------------------------------------------------------------------
     def build_week(self):
@@ -857,6 +1334,8 @@ class Window(QWidget):
             menu.addAction("See the recipe"): lambda: self.show_recipe(name),
             menu.addAction("Give me a different idea"): lambda: self.swap(day, meal),
             menu.addAction("Choose another myself"): lambda: self.choose_for(day, meal),
+            menu.addAction("Take out of favorites" if name in self.p.favorites else "Save to favorites"):
+                lambda: self.set_favorite(name, name not in self.p.favorites),
             menu.addAction("Take it off"): lambda: self.remove(day, meal),
         }
         chosen = menu.exec_(b.mapToGlobal(b.rect().bottomLeft()))
@@ -865,8 +1344,8 @@ class Window(QWidget):
 
     def swap(self, day, meal):
         if not self.p.swap(day, meal):
-            QMessageBox.information(self, APP_NAME, "There are no other %s ideas for what you picked. Choose another "
-                                    "main item under Find meals." % meal.lower())
+            tell(self, "There are no other %s ideas for what you picked. Choose another main item under Find meals."
+                 % meal.lower())
         self.save()
         self.refresh_week()
 
@@ -891,12 +1370,12 @@ class Window(QWidget):
         for b in self.segments.buttons():
             b.setChecked(b.text() == meal)
             b.setEnabled(b.text() == meal)
-        self.banner_text.setText("Pick a meal for %s %s" % (day, meal.lower()))
+        self.banner_text.setText("Pick a meal for %s %s from Find meals or Favorites" % (day, meal.lower()))
         self.banner.show()
         self.auto.hide()
         self.tray.hide()
         self.refresh_ideas()
-        self.go_to(0)
+        self.go_to(FIND)
 
     def stop_target(self):
         self.target = None
@@ -904,7 +1383,6 @@ class Window(QWidget):
             b.setEnabled(True)
         self.banner.hide()
         self.auto.show()
-        self.tray.show()
         self.sync_picks()
 
     # shopping list -------------------------------------------------------------
@@ -977,7 +1455,7 @@ class Window(QWidget):
     def recipe_html(self, name):
         m = self.p.meals[name]
         have = self.p.have()
-        items = "".join("<li>%s%s</li>" % (html.escape(i.text(self.p.people)), " <i>(have it)</i>" if i.name in have else "")
+        items = "".join("</ul><p><b>%s</b></p><ul>" % html.escape(i.line) if i.heading else "<li>%s%s</li>" % (html.escape(i.text(self.p.people, m.serves)), " <i>(have it)</i>" if i.name in have else "")
                         for i in m.ingredients)
         steps = "".join("<li style='margin-bottom:6px'>%s</li>" % html.escape(s) for s in m.steps)
         swaps = self.p.swaps([i.name for i in m.ingredients])
@@ -985,15 +1463,23 @@ class Window(QWidget):
                        for a, b in swaps)
         if any(b in MAINS[k][1] for _, b in swaps for k in MAINS):
             note += "<p>Cook chicken, turkey and other birds to 165°F and other ground meat to 160°F.</p>"
-        if self.p.people != WRITTEN_FOR:
+        if self.p.people != m.serves:
             note += "<p><i>The amounts below are for %s. The steps are written for %d, so change any numbers in them, like " \
                     "\"4 patties\" or \"1/2 cup water\", to match. %s</i></p>" % (
-                        self.people_text(), WRITTEN_FOR,
+                        self.people_text(), m.serves,
                         "Use a bigger pan or a second one. A bigger batch can take longer to cook."
-                        if self.p.people > WRITTEN_FOR else
+                        if self.p.people > m.serves else
                         "Use a smaller pan. A smaller batch can cook faster, so check it early.")
-        return "<h2>%s</h2><p>%s, feeds about %d</p>" % (html.escape(m.name), m.time_text, self.p.people) + note + (
-            "<h3>What you need</h3><ul>%s</ul><h3>How to make it</h3><ol>%s</ol>" % (items, steps))
+        feeds = "feeds about %d" % self.p.people
+        out = "<h2>%s</h2><p>%s</p>" % (html.escape(m.name), "%s, %s" % (m.time_text, feeds) if m.time_text else feeds.capitalize())
+        out += note
+        if items:
+            out += "<h3>What you need</h3><ul>%s</ul>" % items
+        if steps:
+            out += "<h3>How to make it</h3><ol>%s</ol>" % steps
+        if m.link:
+            out += "<p>From <a href='%s'>%s</a></p>" % (html.escape(m.link), html.escape(m.link))
+        return out
 
     def show_recipe(self, name):
         d = QDialog(self)
@@ -1001,17 +1487,25 @@ class Window(QWidget):
         d.resize(620, 640)
         box = QVBoxLayout(d)
         view = QTextBrowser()
+        view.setOpenExternalLinks(True)
         view.setHtml(self.recipe_html(name))
         box.addWidget(view)
         row = QHBoxLayout()
         row.addWidget(button("Print recipe", lambda: self.print_html(self.recipe_html(name))))
+        after = []
+        if self.p.meals[name].own:
+            row.addWidget(button("Change", lambda: (after.append(self.edit_recipe), d.accept())))
+            row.addWidget(button("Delete", lambda: (after.append(self.delete_recipe), d.accept())))
         row.addStretch()
+        row.addWidget(HeartButton(name, name in self.p.favorites, self.set_favorite))
         close = button("Close", d.accept, "go")
         close.setDefault(True)
         row.addWidget(close)
         box.addLayout(row)
         d.exec_()
         d.deleteLater()
+        for do in after:
+            do(name)
 
     def shop_html(self):
         aisles, on_hand, staples = self.p.shopping()
