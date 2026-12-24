@@ -19,7 +19,7 @@ jobs:
           python-version: '3.11'
       - name: Install build tools
         # PyQt5 5.15.12 crashes as soon as a window program starts, so stay on 5.15.11.
-        run: pip install "PyQt5==5.15.11" "pyinstaller==6.*" "truststore==0.10.*"
+        run: pip install "PyQt5==5.15.11" "pyinstaller==6.*" certifi
       - name: Test the planning rules
         run: python tests/test_core.py
       - name: Test reading recipes
@@ -32,13 +32,7 @@ jobs:
         shell: pwsh
         run: |
           ./tests/forget-certificates.ps1
-          python -c "import urllib.request as u; u.urlopen('https://github.com', timeout=20)" 2>$null
-          if ($LASTEXITCODE -eq 0) { throw 'Plain Python connected, so this test no longer copies a new PC' }
-          python -c "import sys; sys.path.insert(0, 'app'); import online, urllib.request as u; print(u.urlopen('https://github.com', timeout=20, context=online.context()).status)"
-          if ($LASTEXITCODE) { throw 'Could not connect without the certificates already there' }
-          python -c "import sys; sys.path.insert(0, 'app'); import online, urllib.request as u; u.urlopen('https://self-signed.badssl.com', timeout=20, context=online.context())" 2>$null
-          if ($LASTEXITCODE -eq 0) { throw 'Accepted a site with a bad certificate' }
-          exit 0
+          python tests/check_new_windows.py
       - name: Click through the window
         timeout-minutes: 5
         env:

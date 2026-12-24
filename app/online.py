@@ -6,13 +6,14 @@ import sys
 def context():
     """The rules for checking that a web site is who it says it is.
 
-    Windows starts with few certificates and gets the others when something asks Windows to check a site. Python only
-    looks at the ones already there, so on a new PC it turns good sites away. truststore has Windows do the checking.
+    Windows starts with few certificates and adds others later. Python only looks at the ones already there, so on a new
+    PC it turns good sites away. The Windows program brings its own set (certifi), used along with the ones Windows has.
     """
+    rules = ssl.create_default_context()
     if sys.platform == "win32":
         try:
-            import truststore
-            return truststore.SSLContext(ssl.PROTOCOL_TLS_CLIENT)
-        except ImportError:         # run from the source without it
+            import certifi
+            rules.load_verify_locations(certifi.where())
+        except (ImportError, OSError):      # run from the source without it, or the file is gone
             pass
-    return ssl.create_default_context()
+    return rules

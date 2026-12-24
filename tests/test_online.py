@@ -16,20 +16,22 @@ import web
 
 
 class OnlineTest(unittest.TestCase):
-    def test_windows_checks_certificates_itself(self):
-        # A new Windows PC lacks many certificates until Windows is the one asking. Python alone only sees what is there.
-        made = []
-        fake = types.SimpleNamespace(SSLContext=lambda kind: made.append(kind) or "windows")
-        with mock.patch("online.sys", types.SimpleNamespace(platform="win32")), mock.patch.dict(sys.modules, truststore=fake):
-            self.assertEqual(online.context(), "windows")
-        self.assertEqual(made, [ssl.PROTOCOL_TLS_CLIENT])
-
-    def test_still_secure_without_it(self):
-        for system in ("win32", "linux"):
-            with mock.patch("online.sys", types.SimpleNamespace(platform=system)), mock.patch.dict(sys.modules, truststore=None):
+    def look(self, system, certifi):
+        with mock.patch("online.sys", types.SimpleNamespace(platform=system)), mock.patch.dict(sys.modules, certifi=certifi):
+            with mock.patch.object(ssl.SSLContext, "load_verify_locations") as added:
                 found = online.context()
-            self.assertEqual(found.verify_mode, ssl.CERT_REQUIRED)
-            self.assertTrue(found.check_hostname)
+        self.assertEqual(found.verify_mode, ssl.CERT_REQUIRED)      # always checks the site
+        self.assertTrue(found.check_hostname)
+        return [c[0] for c in added.call_args_list if c[0]]
+
+    def test_windows_brings_its_own_certificates(self):
+        # A new Windows PC lacks many of them, and Python only sees the ones already there.
+        ours = types.SimpleNamespace(where=lambda: "ours.pem")
+        self.assertIn(("ours.pem",), self.look("win32", ours))
+        self.assertNotIn(("ours.pem",), self.look("linux", ours))
+
+    def test_still_works_without_them(self):
+        self.look("win32", None)
 
     def test_everything_online_uses_it(self):
         def reply(data):
