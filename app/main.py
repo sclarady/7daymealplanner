@@ -6,8 +6,8 @@ import sys
 from datetime import date
 from pathlib import Path
 
-from PyQt5.QtCore import QStandardPaths, Qt, QTimer
-from PyQt5.QtGui import QColor, QFont, QIcon, QPalette, QTextDocument
+from PyQt5.QtCore import QStandardPaths, Qt, QTimer, QUrl
+from PyQt5.QtGui import QColor, QDesktopServices, QFont, QIcon, QPalette, QTextDocument
 from PyQt5.QtPrintSupport import QPrintDialog, QPrinter
 from PyQt5.QtWidgets import (
     QApplication, QButtonGroup, QCheckBox, QComboBox, QCompleter, QDialog, QFrame, QGridLayout, QHBoxLayout,
@@ -15,9 +15,10 @@ from PyQt5.QtWidgets import (
     QVBoxLayout, QWidget)
 
 from core import DAYS, EXTRAS, LEAVE_OUT, MAINS, MAX_PICKS, MEALS, MOST_PEOPLE, WRITTEN_FOR, Planner, list_name, load_meals, words
+from updates import PAGE as DOWNLOAD_PAGE, Updates
 
 APP_NAME = "7 Day Meal Planner"
-VERSION = "1.2.1"
+VERSION = "1.3.0"
 HERE = Path(__file__).resolve().parent
 INK, SOFT, PINE, LINE, PAGE = "#1E2B26", "#55655D", "#1F5C4A", "#CBD8D0", "#EDF3EF"
 # Breakfast is yolk, lunch is greens, dinner is plum, everywhere in the app.
@@ -354,10 +355,69 @@ class ItemsDialog(ListDialog):
         self.show_rows(rows)
 
 
+class AboutDialog(QDialog):
+    """The version, and the choices for hearing about new ones."""
+
+    def __init__(self, updates, parent):
+        super().__init__(parent)
+        self.updates = updates
+        self.setWindowTitle("About")
+        self.setMinimumWidth(480)
+        box = QVBoxLayout(self)
+        box.setContentsMargins(20, 18, 20, 18)
+        box.setSpacing(10)
+        box.addWidget(label(APP_NAME, "h1"))
+        box.addWidget(label("Version %s. Made by Shawn M. Clarady." % VERSION, "soft"))
+        self.tell = QCheckBox("Tell me about new versions")
+        self.tell.setChecked(updates.on)
+        self.tell.toggled.connect(updates.set_on)
+        box.addWidget(self.tell)
+        box.addWidget(label("Checks GitHub once a day while the program is open. Nothing about you or your meals is sent.",
+                            "soft", True))
+        self.status = label("", "", True)
+        box.addWidget(self.status)
+        row = QHBoxLayout()
+        self.check = button("Check now", self.look)
+        self.get = button("Download", open_download_page, "go")
+        close = button("Close", self.accept)
+        for b in (self.check, self.get, close):
+            b.setAutoDefault(False)
+        row.addWidget(self.check)
+        row.addWidget(self.get)
+        row.addStretch()
+        row.addWidget(close)
+        box.addLayout(row)
+        updates.checked.connect(self.answer)
+        self.show_newer(updates.known())
+
+    def show_newer(self, version):
+        self.get.setVisible(bool(version))
+        self.status.setText("Version %s is available." % version if version else "")
+
+    def look(self):
+        self.check.setEnabled(False)
+        self.status.setText("Checking...")
+        self.updates.look(True)
+
+    def answer(self, version, asked, worked):
+        self.check.setEnabled(True)
+        self.show_newer(self.updates.known())
+        if not worked:
+            self.status.setText("Could not check for a new version. Check your internet connection and try again.")
+        elif not self.updates.known():
+            self.status.setText("You have the newest version.")
+
+
+def open_download_page():
+    QDesktopServices.openUrl(QUrl(DOWNLOAD_PAGE))
+
+
 class Window(QWidget):
     def __init__(self, planner):
         super().__init__()
         self.p = planner
+        self.updates = Updates(VERSION, os.path.join(os.path.dirname(str(planner.path)), "updates.json"), self)
+        self.updates.checked.connect(self.show_update)
         self.when = "Dinner"
         self.target = None      # (day, meal) while choosing for one spot in the week
         self.pick_buttons = {}
@@ -369,6 +429,7 @@ class Window(QWidget):
         root.setContentsMargins(0, 0, 0, 0)
         root.setSpacing(0)
         root.addWidget(self.build_top())
+        root.addWidget(self.build_update_bar())
         self.stack = QStackedWidget()
         for page in (self.build_find(), self.build_week(), self.build_shop()):
             self.stack.addWidget(page)
@@ -401,7 +462,38 @@ class Window(QWidget):
         self.people_word.setMinimumWidth(60)
         row.addWidget(self.people_word)
         self.people_word.setText(self.people_text().split()[1])
+        row.addWidget(button("About", self.show_about, "nav"))
         return top
+
+    # new versions --------------------------------------------------------------
+    def build_update_bar(self):
+        self.update_bar, box = frame("clear", QHBoxLayout, (20, 12, 20, 12))
+        inside, row = frame("banner", QHBoxLayout, (14, 8, 8, 8))
+        self.update_text = label("", "h2")
+        row.addWidget(self.update_text, 1)
+        row.addWidget(button("Skip this version", self.skip_update))
+        row.addWidget(button("Download", open_download_page, "go"))
+        box.addWidget(inside)
+        self.update_bar.hide()
+        return self.update_bar
+
+    def show_update(self, version, asked, worked):
+        if worked:
+            self.update_version = version
+            self.update_text.setText("%s %s is available. You have %s." % (APP_NAME, version, VERSION))
+            self.update_bar.setVisible(bool(version))
+
+    def skip_update(self):
+        self.updates.skip(self.update_version)
+        self.update_bar.hide()
+
+    def show_about(self):
+        d = AboutDialog(self.updates, self)
+        d.exec_()
+        self.updates.checked.disconnect(d.answer)
+        d.deleteLater()
+        if not self.updates.on:
+            self.update_bar.hide()
 
     def people_text(self):
         return "1 person" if self.p.people == 1 else "%d people" % self.p.people
@@ -1000,6 +1092,7 @@ def main():
     window.setMinimumSize(min(1080, room.width()), min(620, room.height() - 40))
     window.resize(min(1240, room.width()), min(820, room.height() - 40))
     window.show()
+    window.updates.start()
     return app.exec_()
 
 

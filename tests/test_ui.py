@@ -123,6 +123,44 @@ in_dialog(own_item)
 click(named(w, "Add your own item"))
 assert w.p.items == [{"name": "Venison", "like": "hamburger"}], problems
 
+# A new version. The answers are made up, so this does not go online.
+def answer(latest):
+    def fetch():
+        if not latest:
+            raise OSError("offline")
+        return latest
+    w.updates.fetch = fetch
+
+
+assert not w.update_bar.isVisible()
+answer("99.0")
+w.updates.look()
+QTest.qWait(300)
+assert w.update_bar.isVisible() and "99.0 is available" in w.update_text.text()
+shot("8-new-version")
+click(named(w, "Skip this version"))
+assert not w.update_bar.isVisible()
+
+
+def about(d):
+    said = []
+    for latest in ("99.0", main.VERSION, None):
+        answer(latest)
+        click(d.check)
+        QTest.qWait(300)
+        said.append((d.status.text().split(".")[0], d.get.isVisible()))
+        if latest == "99.0":
+            shot("9-about", d)
+    assert said == [("Version 99", True), ("You have the newest version", False),
+                    ("Could not check for a new version", False)], said
+    d.tell.click()
+    d.accept()
+
+
+in_dialog(about)
+click(named(w, "About"))
+assert not w.updates.on, problems
+
 # The printed pages, as a PDF.
 printer = QPrinter(QPrinter.HighResolution)
 printer.setOutputFormat(QPrinter.PdfFormat)

@@ -2,7 +2,7 @@
 
 Pick the food you have, get meal ideas, and plan breakfast, lunch and dinner for the week. It makes the shopping list for you.
 
-Runs on **Linux Mint** (and Ubuntu, Kubuntu and Debian) and **Windows 10 and 11**. It works without internet and comes with 162 meal ideas, each with a simple recipe.
+Runs on **Linux Mint** (and Ubuntu, Kubuntu and Debian) and **Windows 10 and 11**. It works without internet (only the check for a new version uses it) and comes with 162 meal ideas, each with a simple recipe.
 
 ## What it does
 
@@ -34,7 +34,9 @@ To remove it, open **Settings**, then **Apps**, and uninstall it there.
 
 ### Updating
 
-Install the newer version over the old one. Your plan stays.
+The program asks GitHub once a day if there is a newer version and tells you if there is. It never installs anything by itself, and nothing about you or your meals is sent. To check right away, or to turn this off, click **About** at the top right.
+
+To update, install the newer version over the old one. Your plan stays.
 
 ## How to use it
 
@@ -86,6 +88,7 @@ It is written in Python 3 with PyQt5.
 sudo apt install python3-pyqt5        # needed once (on Windows: pip install PyQt5==5.15.11)
 python3 app/main.py                   # run without installing
 python3 tests/test_core.py            # test the planning rules
+python3 tests/test_updates.py         # test the check for a new version
 python3 tests/test_ui.py              # click through the window
 sh packaging/linux/build-deb.sh       # build the .deb into the out folder
 ```
