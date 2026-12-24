@@ -183,6 +183,97 @@ class Plan(unittest.TestCase):
             self.path.write_text('{"people": %s}' % bad)
             self.assertEqual(core.Planner(MEALS_FILE, self.path).people, 4)
 
+    def recipe(self, **more):
+        return dict({"name": "Mom's Chili", "when": ["Dinner"], "minutes": 60, "serves": 8, "link": "https://a.com/x",
+                     "ingredients": ["2 lbs lean ground beef", "1 yellow onion, diced", "1 can Rotel", "For the top:",
+                                     "feta, for serving", "2 cups water"], "steps": ["Cook it."]}, **more)
+
+    def test_own_recipe(self):
+        p = self.p
+        p.mains = ["hamburger"]
+        self.assertEqual(p.save_recipe(self.recipe()), "Mom's Chili")
+        meal = p.meals["Mom's Chili"]
+        self.assertIn(meal, p.ideas("Dinner"))
+        self.assertNotIn(meal, p.ideas("Lunch"))
+        self.assertNotIn("Mom's Chili", MEALS_FILE)
+        self.assertEqual(p.favorites, ["Mom's Chili"])
+        self.assertEqual(meal.missing(p.have()), ["onion", "rotel", "feta"])
+        self.assertEqual(meal.ingredients[0].text(4, meal.serves), "1 lb lean ground beef")
+        self.assertEqual(meal.ingredients[0].text(8, meal.serves), "2 lbs lean ground beef")
+        # It feeds 8, so for 4 people it is half, and it adds up with a built-in meal.
+        p.week["Monday"]["Dinner"], p.week["Tuesday"]["Dinner"] = "Mom's Chili", "Tacos"
+        p.mains = []
+        aisles, _, staples = p.shopping()
+        self.assertIn(("ground beef", "Ground beef (2 lb)"), aisles["Meat and fish"])
+        self.assertIn(("feta", "Feta"), aisles["Dairy and eggs"])
+        self.assertNotIn("water", staples)
+        p.save(), p.save_book()
+        q = core.Planner(MEALS_FILE, self.path)
+        self.assertEqual((q.week, q.favorites, q.meals["Mom's Chili"].data), (p.week, p.favorites, meal.data))
+        q.clear_week()
+        q.save()
+        self.path.unlink()
+        self.assertIn("Mom's Chili", core.Planner(MEALS_FILE, self.path).favorites)
+
+    def test_change_and_delete_recipe(self):
+        p = self.p
+        p.save_recipe(self.recipe())
+        p.week["Monday"]["Dinner"] = "Mom's Chili"
+        p.picks = [("Dinner", "Mom's Chili"), ("Dinner", "Tacos")]
+        self.assertTrue(p.name_taken("mom's chili") and p.name_taken("tacos"))
+        self.assertFalse(p.name_taken("Mom's Chili", "Mom's Chili"))
+        p.save_recipe(self.recipe(name="Best Chili", when=["Lunch"]), "Mom's Chili")
+        self.assertEqual((p.week["Monday"]["Dinner"], p.favorites, p.picks), ("Best Chili", ["Best Chili"], [("Dinner", "Tacos")]))
+        p.save(), p.save_book()
+        self.assertEqual(core.Planner(MEALS_FILE, self.path).week, p.week)
+        p.delete_recipe("Best Chili")
+        self.assertEqual((p.planned(), p.favorites, len(p.meals)), ([], [], len(MEALS_FILE)))
+        self.assertNotIn("rotel", p.foods)
+
+    def test_favorites(self):
+        p = self.p
+        p.set_favorite("Tacos", True)
+        p.set_favorite("Tacos", True)
+        p.set_favorite("Fluffy Pancakes", True)
+        p.save_recipe(self.recipe())
+        names = lambda *a, **k: [m.name for m in p.saved_meals(*a, **k)]
+        self.assertEqual(names(), ["Fluffy Pancakes", "Mom's Chili", "Tacos"])
+        self.assertEqual(names("Breakfast"), ["Fluffy Pancakes"])
+        self.assertEqual(names(text="ROTEL"), ["Mom's Chili"])
+        p.set_favorite("Mom's Chili", False)
+        self.assertEqual((names(text="chili"), names(own=True)), ([], ["Mom's Chili"]))
+
+    def test_own_recipe_left_out(self):
+        for food, line in (("seafood", "2 lbs cod"), ("nuts", "1 cup chopped pecans"), ("shellfish", "1 lb crab meat"),
+                           ("hamburger", "1 lb ground beef or turkey"), ("mushrooms", "8 oz cremini mushrooms"),
+                           ("Fish", "2 anchovies"), ("milk", "1 cup milk")):
+            p = core.Planner(MEALS_FILE, self.path)
+            p.save_recipe(self.recipe(ingredients=[line]))
+            p.week["Monday"]["Dinner"] = "Mom's Chili"
+            self.assertFalse(p.is_left_out(p.meals["Mom's Chili"]))
+            self.assertTrue(p.add_leave_out(food), food)
+            self.assertTrue(p.is_left_out(p.meals["Mom's Chili"]), (food, line))
+            self.assertEqual(len(p.week_left_out()), 1)
+            self.assertNotIn("Mom's Chili", [m.name for m in p.ideas("Dinner")])
+
+    def test_bad_recipe_files(self):
+        self.path.parent.mkdir()
+        book = self.path.with_name("recipes.json")
+        for bad in ("{oops", "[]", '{"recipes": 4, "favorites": 5}', '{"recipes": [1, {}, {"name": " "}], "favorites": [1, "Gone"]}'):
+            book.write_text(bad)
+            p = core.Planner(MEALS_FILE, self.path)
+            self.assertEqual((len(p.meals), p.favorites), (len(MEALS_FILE), []))
+        self.assertTrue(self.path.with_name("recipes.damaged.json").exists())
+        book.write_text(json.dumps({"recipes": [{"name": "Tacos", "serves": 0, "minutes": "x", "when": 3, "link": "javascript:x"}]}))
+        m = core.Planner(MEALS_FILE, self.path).meals["Tacos (2)"]
+        self.assertEqual((m.serves, m.minutes, m.when, m.link, m.time_text), (4, 0, ["Dinner"], "", ""))
+
+    def test_aisles(self):
+        for name, aisle in (("garlic", "Fruit and vegetables"), ("feta cheese", "Dairy and eggs"), ("tomato paste", core.OTHER_AISLE),
+                            ("coconut milk", core.OTHER_AISLE), ("frozen spinach", "Frozen"), ("pork belly", "Meat and fish"),
+                            ("egg", "Dairy and eggs"), ("rotel", core.OTHER_AISLE)):
+            self.assertEqual(core.aisle_of(name), aisle, name)
+
     def test_amounts(self):
         t = lambda s: core.Ingredient(s).text()
         self.assertEqual(t("8 egg"), "8 eggs")

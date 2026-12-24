@@ -22,6 +22,8 @@ jobs:
         run: pip install "PyQt5==5.15.11" "pyinstaller==6.*"
       - name: Test the planning rules
         run: python tests/test_core.py
+      - name: Test reading recipes
+        run: python tests/test_recipes.py
       - name: Test the new-version check
         run: python tests/test_updates.py
       - name: Click through the window
@@ -94,6 +96,7 @@ jobs:
           sudo apt-get install -y ./out/*.deb xvfb
           seven-day-meals --version
           /usr/bin/python3 tests/test_core.py
+          /usr/bin/python3 tests/test_recipes.py
           /usr/bin/python3 tests/test_updates.py
           xvfb-run -a -s "-screen 0 1400x900x24" /usr/bin/python3 tests/test_ui.py
       - uses: actions/upload-artifact@v4

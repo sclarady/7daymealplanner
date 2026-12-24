@@ -64,9 +64,9 @@ click(w.auto_button)
 assert len(w.p.picks) == 7
 shot("1-find")
 click(w.add_button)
-assert w.stack.currentIndex() == 1 and len(w.p.planned()) == 7
+assert w.stack.currentIndex() == main.WEEK and len(w.p.planned()) == 7
 for meal in ("Breakfast", "Lunch"):
-    click(w.nav.button(0))
+    click(w.nav.button(main.FIND))
     click(next(b for b in w.segments.buttons() if b.text() == meal))
     click(w.auto_button)
     click(w.add_button)
@@ -76,7 +76,7 @@ shot("2-week")
 before = w.shop_html()
 w.people.setValue(6)
 assert w.shop_html() != before
-click(w.nav.button(2))
+click(w.nav.button(main.SHOP))
 w.findChildren(QCheckBox)[0].click()
 assert w.p.got
 shot("3-shopping")
@@ -103,7 +103,7 @@ def leave_out(d):
     d.accept()
 
 
-click(w.nav.button(0))
+click(w.nav.button(main.FIND))
 in_dialog(leave_out)
 click(w.leave_button)
 assert w.p.leave_out == ["seafood", "mushrooms"], (w.p.leave_out, problems)
@@ -161,6 +161,196 @@ in_dialog(about)
 click(named(w, "About"))
 assert not w.updates.on, problems
 
+# Favorites. The web page is made up, so this does not go online.
+click(w.nav.button(main.FAVORITES))
+assert "No favorites yet" in w.saved_found.text()
+click(w.nav.button(main.FIND))
+click(next(b for b in w.segments.buttons() if b.text() == "Dinner"))
+
+
+def heart(where, name):
+    return next(b for b in where.findChildren(main.HeartButton) if b.meal == name and b.isVisibleTo(where))
+
+
+click(heart(w, "Tacos"))
+assert w.p.favorites == ["Tacos"] and heart(w, "Tacos").isChecked()
+PAGE = {"name": "Mac & Cheese <b>Bake</b>", "ingredients": ["1 lb elbow macaroni", "2 1/2 cups shredded cheddar cheese",
+        "3 cups whole milk", "4 tablespoons butter", "1/2 teaspoon smoked paprika", "2 cloves garlic, minced"],
+        "steps": ["Boil the macaroni.", "Mix it all and bake 25 minutes."], "minutes": 50, "serves": 8, "when": []}
+
+
+def web_link(d):
+    d.line.setText("nonsense")
+    click(d.get)
+    assert "does not look like a link" in d.message.text()
+
+    def refuse(link):
+        raise main.RecipeError("That site would not let the program read the page.")
+    main.get_recipe = refuse
+    d.line.setText("https://example.com/mac")
+    click(d.get)
+    QTest.qWait(200)
+    assert "would not let" in d.message.text() and d.write.isVisible()
+    shot("10-from-the-web", d)
+    main.get_recipe = lambda link: dict(PAGE)
+    in_dialog(check_recipe)
+    click(d.get)
+
+
+def check_recipe(d):
+    assert d.serves.value() == 8 and d.link.text() == "https://example.com/mac"
+    shot("11-check-recipe", d)
+    d.name.setText("tacos")
+    click(d.save_button)
+    assert "already a meal" in d.message.text()
+    d.name.setText(PAGE["name"])
+    click(d.save_button)
+
+
+click(w.nav.button(main.FAVORITES))
+in_dialog(web_link)
+click(named(w, "Add from the web"))
+QTest.qWait(700)
+assert not problems, problems
+MAC = PAGE["name"]
+assert w.p.favorites == ["Tacos", MAC] and set(w.saved_buttons) == {"Tacos", MAC}
+
+
+def write_own(d):
+    click(d.save_button)
+    assert "a name" in d.message.text()
+    d.name.setText("Grandma's Pot Roast")
+    d.ingredients.setPlainText("3 lb chuck roast\n4 carrots, peeled\n\nFor the gravy:\n1/4 cup flour")
+    d.steps.setPlainText("1. Brown the roast.\n2. Cook it low for 8 hours.")
+    d.when["Lunch"].setChecked(True)
+    shot("12-write-my-own", d)
+    click(d.save_button)
+
+
+in_dialog(write_own)
+click(named(w, "Write my own"))
+ROAST = "Grandma's Pot Roast"
+assert not problems and w.p.meals[ROAST].when == ["Lunch", "Dinner"], problems
+assert w.p.meals[ROAST].mains == ["beef"]
+shot("13-favorites")
+w.search.setText("carrots")
+assert set(w.saved_buttons) == {ROAST}
+w.search.clear()
+click(w.saved_choices["Mine"])
+assert set(w.saved_buttons) == {MAC, ROAST}
+click(w.saved_choices["Dinner"])
+
+# Onto the week: an open day, a day that is taken, a pick, and one spot at a time.
+w.p.week["Monday"]["Dinner"] = None
+w.add_to_day(MAC, "Monday", "Dinner")
+taken = w.p.week["Tuesday"]["Dinner"]
+in_dialog(lambda ask: click(named(ask, "Keep it")))
+w.add_to_day(MAC, "Tuesday", "Dinner")
+assert (w.p.week["Monday"]["Dinner"], w.p.week["Tuesday"]["Dinner"]) == (MAC, taken)
+in_dialog(lambda ask: click(named(ask, "Replace it")))
+w.add_to_day(MAC, "Tuesday", "Dinner")
+assert w.p.week["Tuesday"]["Dinner"] == MAC
+
+
+def from_menu(text, part=None):
+    """Choose from the next menu that opens."""
+    def go():
+        menu = QApplication.activePopupWidget()
+        try:
+            if part:
+                menu = next(a.menu() for a in menu.actions() if a.text() == part)
+            action = next(a for a in menu.actions() if a.text().startswith(text))
+            top = QApplication.activePopupWidget()
+            if part:
+                top.setActiveAction(menu.menuAction())
+                QTest.qWait(300)
+            menu.setActiveAction(action)
+            QTest.keyClick(menu, Qt.Key_Return)
+        except Exception as err:
+            problems.append(repr(err))
+            QApplication.activePopupWidget().close()
+    QTimer.singleShot(300, go)
+
+
+w.p.week["Wednesday"]["Lunch"] = w.p.week["Wednesday"]["Dinner"] = None
+from_menu("Wednesday lunch: open", "Lunch")
+click(next(b for b in w.saved_grid.findChildren(QPushButton) if b.accessibleName() == "Add %s to a day" % ROAST))
+QTest.qWait(100)
+assert w.p.week["Wednesday"]["Lunch"] == ROAST, problems
+from_menu("Wednesday dinner: open")
+click(next(b for b in w.saved_grid.findChildren(QPushButton) if b.accessibleName() == "Add %s to a day" % MAC))
+QTest.qWait(100)
+assert w.p.week["Wednesday"]["Dinner"] == MAC and MAC + " is on Wednesday dinner" in w.saved_found.text(), problems
+w.p.week["Wednesday"]["Lunch"] = None
+w.p.picks = []
+click(w.saved_choices["All"])
+from_menu("For lunch")
+click(w.saved_buttons[ROAST])
+assert w.p.picks == [("Lunch", ROAST)], problems
+click(w.saved_buttons[ROAST])
+click(w.saved_choices["Dinner"])
+click(w.saved_buttons[ROAST])
+assert w.p.picks == [("Dinner", ROAST)] and w.saved_buttons[ROAST].text() == "Picked"
+click(w.saved_buttons[ROAST])
+assert w.p.picks == []
+w.choose_for("Friday", "Lunch")
+click(w.nav.button(main.FAVORITES))
+assert w.banner.isVisible() and not w.tray.isVisible() and ROAST in w.saved_buttons and MAC not in w.saved_buttons
+shot("14-favorites-for-a-day")
+click(w.saved_buttons[ROAST])
+assert w.p.week["Friday"]["Lunch"] == ROAST and w.stack.currentIndex() == main.WEEK and not w.banner.isVisible()
+assert "&lt;b&gt;" in w.recipe_html(MAC) and "&lt;b&gt;" in w.week_html()
+
+
+def own_recipe(d):
+    shot("15-own-recipe", d)
+    in_dialog(change)
+    click(named(d, "Change"))
+
+
+def change(d):
+    d.name.setText("Sunday Roast")
+    click(d.save_button)
+
+
+in_dialog(own_recipe)
+w.show_recipe(ROAST)
+assert w.p.week["Friday"]["Lunch"] == "Sunday Roast" and "Sunday Roast" in w.p.favorites, problems
+
+
+def delete(d):
+    in_dialog(lambda ask: click(named(ask, "Delete it")))
+    click(named(d, "Delete"))
+
+
+in_dialog(delete)
+w.show_recipe("Sunday Roast")
+assert w.p.week["Friday"]["Lunch"] is None and "Sunday Roast" not in w.p.meals, problems
+
+
+def leave_unsaved(d):
+    d.name.setText("Half written")
+    in_dialog(lambda ask: click(named(ask, "Keep writing")))
+    d.reject()
+    assert d.isVisible()
+    in_dialog(lambda ask: click(named(ask, "Close it")))
+    d.reject()
+
+
+click(w.nav.button(main.FAVORITES))
+click(w.saved_choices["All"])
+in_dialog(leave_unsaved)
+click(named(w, "Write my own"))
+assert not w.p.name_taken("Half written")
+click(heart(w.saved_grid, "Tacos"))
+assert w.p.favorites == [MAC] and set(w.saved_buttons) == {MAC}
+
+# Everything still fits in the smallest window.
+w.resize(1080, 620)
+shot("16-smallest")
+assert w.width() == 1080, w.width()
+w.resize(1240, 740)
+
 # The printed pages, as a PDF.
 printer = QPrinter(QPrinter.HighResolution)
 printer.setOutputFormat(QPrinter.PdfFormat)
@@ -170,5 +360,6 @@ assert (SHOTS / "7-printed.pdf").stat().st_size > 1000
 
 again = core.Planner(meals, saved)
 assert (again.week, again.items, again.people) == (w.p.week, w.p.items, 6)
+assert again.favorites == [MAC] and again.meals[MAC].link == "https://example.com/mac"
 assert not problems, problems
 print("OK: every screen works")
