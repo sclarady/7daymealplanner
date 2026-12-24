@@ -19,13 +19,26 @@ jobs:
           python-version: '3.11'
       - name: Install build tools
         # PyQt5 5.15.12 crashes as soon as a window program starts, so stay on 5.15.11.
-        run: pip install "PyQt5==5.15.11" "pyinstaller==6.*"
+        run: pip install "PyQt5==5.15.11" "pyinstaller==6.*" "truststore==0.10.*"
       - name: Test the planning rules
         run: python tests/test_core.py
       - name: Test reading recipes
         run: python tests/test_recipes.py
       - name: Test the new-version check
         run: python tests/test_updates.py
+      - name: Test connecting
+        run: python tests/test_online.py
+      - name: Connect like a new Windows PC, without GitHub's certificates
+        shell: pwsh
+        run: |
+          ./tests/forget-certificates.ps1
+          python -c "import urllib.request as u; u.urlopen('https://github.com', timeout=20)" 2>$null
+          if ($LASTEXITCODE -eq 0) { throw 'Plain Python connected, so this test no longer copies a new PC' }
+          python -c "import sys; sys.path.insert(0, 'app'); import online, urllib.request as u; print(u.urlopen('https://github.com', timeout=20, context=online.context()).status)"
+          if ($LASTEXITCODE) { throw 'Could not connect without the certificates already there' }
+          python -c "import sys; sys.path.insert(0, 'app'); import online, urllib.request as u; u.urlopen('https://self-signed.badssl.com', timeout=20, context=online.context())" 2>$null
+          if ($LASTEXITCODE -eq 0) { throw 'Accepted a site with a bad certificate' }
+          exit 0
       - name: Click through the window
         timeout-minutes: 5
         env:
@@ -54,12 +67,21 @@ jobs:
           $data = "$env:LOCALAPPDATA\seven-day-meals"
           New-Item -ItemType Directory -Force $data | Out-Null
           '{"mains": ["ham"], "week": {"Monday": {"Dinner": "Chili"}}, "people": 5}' | Set-Content "$data\plan.json" -Encoding ascii
+          ./tests/forget-certificates.ps1
           $app = Start-Process "$dir\7DayMealPlanner.exe" -PassThru
           Start-Sleep 12
           $app.Refresh()
           if ($app.HasExited) { throw "The app closed by itself: $($app.ExitCode)" }
           "Window title: $($app.MainWindowTitle)   Answering: $($app.Responding)"
           if ($app.MainWindowTitle -ne '7 Day Meal Planner' -or -not $app.Responding) { throw 'The window did not open properly' }
+          # The installed program looks for a new version 5 seconds after it opens. "latest" is filled in only if that worked.
+          for ($i = 0; $i -lt 20 -and -not (Test-Path "$data\updates.json"); $i++) { Start-Sleep 1 }
+          $check = Get-Content "$data\updates.json" -Raw | ConvertFrom-Json
+          "Newest version found: $($check.latest)"
+          if (-not $check.latest) {
+            $code = curl.exe -s -o NUL -w '%{http_code}' https://api.github.com/repos/sclarady/7daymealplanner/releases/latest
+            if ($code -in '403', '429') { '::warning::GitHub is limiting requests, so the new-version check could not be tested' } else { throw "The check for a new version did not work (GitHub answers $code)" }
+          }
           Add-Type -AssemblyName System.Windows.Forms, System.Drawing
           $b = [System.Windows.Forms.Screen]::PrimaryScreen.Bounds
           $pic = New-Object System.Drawing.Bitmap $b.Width, $b.Height
@@ -98,6 +120,7 @@ jobs:
           /usr/bin/python3 tests/test_core.py
           /usr/bin/python3 tests/test_recipes.py
           /usr/bin/python3 tests/test_updates.py
+          /usr/bin/python3 tests/test_online.py
           xvfb-run -a -s "-screen 0 1400x900x24" /usr/bin/python3 tests/test_ui.py
       - uses: actions/upload-artifact@v4
         with:
