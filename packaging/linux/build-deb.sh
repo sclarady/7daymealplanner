@@ -6,7 +6,7 @@ V=$(sed -n 's/^VERSION = "\(.*\)"/\1/p' app/main.py)
 R=$(mktemp -d); trap 'rm -rf "$R"' EXIT
 A="$R/usr/share/seven-day-meals"
 mkdir -p "$A" "$R/usr/bin" "$R/usr/share/applications" "$R/usr/share/icons/hicolor/256x256/apps" "$R/DEBIAN"
-cp app/main.py app/core.py app/lines.py app/web.py app/updates.py app/meals.txt app/icon.png "$A/"
+cp app/main.py app/core.py app/lines.py app/web.py app/online.py app/updates.py app/meals.txt app/icon.png "$A/"
 cp app/icon.png "$R/usr/share/icons/hicolor/256x256/apps/seven-day-meals.png"
 printf '#!/bin/sh\nexec /usr/bin/python3 -B /usr/share/seven-day-meals/main.py "$@"\n' > "$R/usr/bin/seven-day-meals"
 cat > "$R/usr/share/applications/seven-day-meals.desktop" <<D

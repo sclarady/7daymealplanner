@@ -12,6 +12,7 @@ import urllib.parse
 import urllib.request
 from html.parser import HTMLParser
 
+import online
 from lines import tidy, tidy_step
 
 MOST_BYTES = 8 * 1024 * 1024
@@ -47,7 +48,7 @@ def fetch_page(link):
         "User-Agent": "Mozilla/5.0 (compatible; 7DayMealPlanner)", "Accept": "text/html,application/xhtml+xml",
         "Accept-Language": "en-US,en;q=0.8"})
     try:
-        with urllib.request.urlopen(request, timeout=20) as reply:
+        with urllib.request.urlopen(request, timeout=20, context=online.context()) as reply:
             data = reply.read(MOST_BYTES)
             if data[:2] == b"\x1f\x8b":
                 data = gzip.decompress(data)

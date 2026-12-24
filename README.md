@@ -100,11 +100,12 @@ Use the same ingredient names as the other meals so the shopping list adds up. T
 It is written in Python 3 with PyQt5.
 
 ```sh
-sudo apt install python3-pyqt5        # needed once (on Windows: pip install PyQt5==5.15.11)
+sudo apt install python3-pyqt5        # needed once (on Windows: pip install PyQt5==5.15.11 certifi)
 python3 app/main.py                   # run without installing
 python3 tests/test_core.py            # test the planning rules
 python3 tests/test_recipes.py         # test reading recipes
 python3 tests/test_updates.py         # test the check for a new version
+python3 tests/test_online.py          # test connecting to web sites
 python3 tests/test_ui.py              # click through the window
 sh packaging/linux/build-deb.sh       # build the .deb into the out folder
 ```
@@ -113,7 +114,7 @@ The Windows installer is built on GitHub. Every push builds and tests both insta
 
 | Folder | What is in it |
 | --- | --- |
-| `app` | The program: `main.py` is the window, `core.py` is the planning, `lines.py` reads ingredient lines, `web.py` gets recipes from web pages, `meals.txt` is the meals |
+| `app` | The program: `main.py` is the window, `core.py` is the planning, `lines.py` reads ingredient lines, `web.py` gets recipes from web pages, `online.py` checks that web sites are genuine, `meals.txt` is the meals |
 | `packaging` | What builds the Linux and Windows installers |
 | `tests` | Tests |
 
