@@ -56,6 +56,11 @@ def in_dialog(do):
     QTimer.singleShot(500, go)
 
 
+# With no meals planned there is nothing to print or copy.
+click(w.nav.button(main.SHOP))
+assert not named(w, "Print shopping list").isEnabled() and not named(w, "Copy list").isEnabled()
+click(w.nav.button(main.FIND))
+
 # Pick by hand and let the app pick, then add to the week.
 for text in ("Hamburger", "Chicken", "Rice", "Cheese", "Onions"):
     click(next(c for c in w.chips if c.text() == text))
@@ -80,6 +85,35 @@ click(w.nav.button(main.SHOP))
 w.findChildren(QCheckBox)[0].click()
 assert w.p.got
 shot("3-shopping")
+
+# Copy the list, to paste on a phone. What is checked off stays out.
+aisles, on_hand, staples = w.p.shopping()
+wanted = ["Shopping list", "Feeding 6 people"]
+for aisle, items in aisles.items():
+    left = ["- " + line for name, line in items if name not in w.p.got]
+    if left:
+        wanted += ["", aisle] + left
+wanted += ["", "You said you have these"] + ["- " + line for _, line in on_hand]
+wanted += ["", "Check the cupboard for", ", ".join(staples)]
+assert on_hand and staples
+QApplication.clipboard().clear()
+assert not w.shop_copied.text()
+click(named(w, "Copy list"))
+assert QApplication.clipboard().text().split("\n") == wanted, QApplication.clipboard().text()
+assert w.shop_copied.text().startswith("Copied.")
+shot("3-shopping-copied")
+click(w.nav.button(main.WEEK))
+click(w.nav.button(main.SHOP))
+assert not w.shop_copied.text()
+
+# An aisle with everything checked off is left out, and so is the whole list once it is all in the cart.
+got = list(w.p.got)
+first, items = next(iter(aisles.items()))
+w.p.got = [name for name, _ in items]
+assert first not in w.shop_text().split("\n")
+w.p.got = [name for items in aisles.values() for name, _ in items]
+assert w.shop_text().split("\n")[2:5] == ["", "Nothing left to buy.", ""]
+w.p.got = got
 
 
 def recipe(d):
