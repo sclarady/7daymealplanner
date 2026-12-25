@@ -1470,6 +1470,13 @@ class Window(QWidget):
         row = QHBoxLayout()
         row.addWidget(label("Shopping list", "h1"))
         row.addStretch()
+        self.shop_copied = label("", "soft")
+        row.addWidget(self.shop_copied)
+        self.copied_timer = QTimer(self, singleShot=True, interval=6000)
+        self.copied_timer.timeout.connect(self.shop_copied.clear)
+        self.shop_copy = button("Copy list", self.copy_shop)
+        self.shop_copy.setToolTip("Copies what is left to buy, so you can paste it into a text message, email or note")
+        row.addWidget(self.shop_copy)
         self.shop_print = button("Print shopping list", lambda: self.print_html(self.shop_html()), "go")
         row.addWidget(self.shop_print)
         box.addLayout(row)
@@ -1487,6 +1494,8 @@ class Window(QWidget):
         empty(self.shop_box)
         planned = self.p.planned()
         self.shop_print.setEnabled(bool(planned))
+        self.shop_copy.setEnabled(bool(planned))
+        self.shop_copied.clear()
         if not planned:
             self.shop_note.setText("Add meals to your week and everything you need to buy shows up here.")
             return
@@ -1594,6 +1603,27 @@ class Window(QWidget):
         if staples:
             out += "<p><b>Check the cupboard for</b><br>%s</p>" % html.escape(", ".join(staples))
         return out
+
+    def shop_text(self):
+        """The list in plain words, for pasting. Leaves out what is checked off."""
+        aisles, on_hand, staples = self.p.shopping()
+        parts = ["Shopping list\nFeeding %s" % self.people_text()]
+        for aisle, items in aisles.items():
+            left = ["- " + line for name, line in items if name not in self.p.got]
+            if left:
+                parts.append("\n".join([aisle] + left))
+        if len(parts) == 1:
+            parts.append("Nothing left to buy.")
+        if on_hand:
+            parts.append("\n".join(["You said you have these"] + ["- " + line for _, line in on_hand]))
+        if staples:
+            parts.append("Check the cupboard for\n" + ", ".join(staples))
+        return "\n\n".join(parts)
+
+    def copy_shop(self):
+        QApplication.clipboard().setText(self.shop_text())
+        self.shop_copied.setText("Copied. Paste it into a text, email or note.")
+        self.copied_timer.start()
 
     def week_html(self):
         rows = "".join("<tr><td><b>%s</b></td>%s</tr>" % (d, "".join(

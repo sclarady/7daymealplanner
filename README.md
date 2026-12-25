@@ -15,13 +15,16 @@ Runs on **Linux Mint** (and Ubuntu, Kubuntu and Debian) and **Windows 10 and 11*
 - Lets you add your own items, such as venison used like hamburger.
 - Changes ingredient amounts to feed 1 to 20 people.
 - Prints recipes, the week and the shopping list.
+- Copies the shopping list, so you can send it to your phone.
 - Backs up your plan, favorites and recipes to one file, and brings them back.
 
 ## Install
 
+Get the newest version from the [7 Day Meal Planner website](https://sclarady.github.io/7daymealplanner/) or the [Releases page](https://github.com/sclarady/7daymealplanner/releases/latest).
+
 ### Linux
 
-1. Download the file ending in `.deb`.
+1. Download the file ending in `.deb` from the [Releases page](https://github.com/sclarady/7daymealplanner/releases/latest).
 2. Double-click it and choose **Install**.
 3. Open **7 Day Meal Planner** from the menu.
 
@@ -29,7 +32,7 @@ To remove it, right-click it in the Mint menu and choose **Uninstall**, or run `
 
 ### Windows
 
-1. Download the file ending in `-Setup.exe` and double-click it.
+1. Download the file ending in `-Setup.exe` from the [Releases page](https://github.com/sclarady/7daymealplanner/releases/latest) and double-click it.
 2. Windows may say **"Windows protected your PC."** This happens with new programs from small developers. Click **More info**, then **Run anyway**.
 3. Open **7 Day Meal Planner** from the Start menu.
 
@@ -48,7 +51,7 @@ To update, install the newer version over the old one. Your plan stays.
 3. **Choose Breakfast, Lunch or Dinner.**
 4. **Click Pick** on the meals you want, up to 7. Or set a number next to **Choose for me** and click **Pick meals**.
 5. **Click Add to my week.** Meals go on the next open days and never replace one that is already there.
-6. **Open Shopping list** to see what to buy, check things off, or print it.
+6. **Open Shopping list** to see what to buy, check things off, or print it. To take it on your phone, click **Copy list** and paste it into a text message, email or notes app. Things you checked off are left out.
 
 To plan just one meal, open **My week** and click an empty spot. Click a meal that is already there to see the recipe, change it or take it off.
 
