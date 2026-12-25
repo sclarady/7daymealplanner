@@ -15,6 +15,7 @@ Runs on **Linux Mint** (and Ubuntu, Kubuntu and Debian) and **Windows 10 and 11*
 - Lets you add your own items, such as venison used like hamburger.
 - Changes ingredient amounts to feed 1 to 20 people.
 - Prints recipes, the week and the shopping list.
+- Copies the shopping list, so you can send it to your phone.
 
 ## Install
 
@@ -47,7 +48,7 @@ To update, install the newer version over the old one. Your plan stays.
 3. **Choose Breakfast, Lunch or Dinner.**
 4. **Click Pick** on the meals you want, up to 7. Or set a number next to **Choose for me** and click **Pick meals**.
 5. **Click Add to my week.** Meals go on the next open days and never replace one that is already there.
-6. **Open Shopping list** to see what to buy, check things off, or print it.
+6. **Open Shopping list** to see what to buy, check things off, or print it. To take it on your phone, click **Copy list** and paste it into a text message, email or notes app. Things you checked off are left out.
 
 To plan just one meal, open **My week** and click an empty spot. Click a meal that is already there to see the recipe, change it or take it off.
 
