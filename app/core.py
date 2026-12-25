@@ -5,6 +5,7 @@ import os
 import random
 import re
 from collections import OrderedDict
+from datetime import datetime
 from pathlib import Path
 
 from lines import IN_WORDS, main_items, mentions, read_line, tidy, tidy_step, words
@@ -325,9 +326,44 @@ def read_saved(path):
 
 def write_saved(path, data):
     path.parent.mkdir(parents=True, exist_ok=True)
-    tmp = path.with_suffix(".tmp")
-    tmp.write_text(json.dumps(data, indent=1), encoding="utf-8")
-    os.replace(str(tmp), str(path))
+    tmp = path.with_name(path.name + ".tmp")
+    try:
+        tmp.write_text(json.dumps(data, indent=1), encoding="utf-8")
+        os.replace(str(tmp), str(path))
+    except OSError:
+        try:
+            tmp.unlink()
+        except OSError:
+            pass
+        raise
+
+
+BACKUP_APP = "seven-day-meals"
+BACKUP_FORMAT = 1       # raise this only when older versions could not read the new backups
+
+
+class BackupError(ValueError):
+    """Says in plain words why a backup can't be used."""
+
+
+def read_backup(path):
+    """What is in a backup file, checked. BackupError if it is damaged or something else. Changes nothing."""
+    try:
+        data = json.loads(Path(path).read_text(encoding="utf-8-sig"))
+    except OSError:
+        raise BackupError("That file could not be opened.")
+    except (ValueError, RecursionError):
+        raise BackupError("That file is damaged, or it is not a backup from this program.")
+    if not isinstance(data, dict) or data.get("app") != BACKUP_APP or type(data.get("backup")) is not int:
+        raise BackupError("That file is not a backup from this program.")
+    if data["backup"] > BACKUP_FORMAT:
+        raise BackupError("That backup is from a newer version of this program. Install the newest version, then try again.")
+    plan, book = data.get("plan"), data.get("book")
+    if not (isinstance(plan, dict) and isinstance(plan.get("week"), dict) and isinstance(book, dict)
+            and isinstance(book.get("favorites"), list) and all(isinstance(n, str) for n in book["favorites"])
+            and isinstance(book.get("recipes"), list) and all(map(good_recipe, book["recipes"]))):
+        raise BackupError("That backup is damaged.")
+    return data
 
 
 def load_meals(path):
@@ -354,25 +390,28 @@ class Planner:
     """Everything the user has chosen, saved after every change."""
 
     def __init__(self, meals, save_path):
-        self.meals = OrderedDict(meals)     # the built-in ones and the user's own
+        self.built_in = meals
         self.path = Path(save_path)
         # A file of its own, so starting a fresh plan or going back to an older version can't lose recipes.
         self.book_path = self.path.with_name("recipes.json")
         self.built_in_foods = {i.name for m in meals.values() for i in m.ingredients}
+        self.use(read_saved(self.path), read_saved(self.book_path))
+
+    def use(self, plan, book):
+        """Start from what was saved, leaving out anything odd in it."""
+        self.meals = OrderedDict(self.built_in)     # and the user's own
         self.favorites = []     # names of meals
         self.mains, self.extras, self.picks, self.got = [], [], [], []
         self.people = WRITTEN_FOR
         self.leave_out = []     # keys from LEAVE_OUT, or words the user typed
         self.items = []         # the user's own items: {"name": ..., "like": a MAINS or EXTRAS key, or ""}
         self.items_on = []      # names of the ones on hand now
-        self.load_book()
+        self.load_book(book)
         self.week = {d: {m: None for m in MEALS} for d in DAYS}
-        self.load()
+        self.load(plan)
 
     # saving -----------------------------------------------------------------
-    def load(self):
-        data = read_saved(self.path)
-
+    def load(self, data):
         def strings(key):
             value = data.get(key)
             return [v for v in value if isinstance(v, str)] if isinstance(value, list) else []
@@ -403,15 +442,51 @@ class Planner:
     def _fits(self, name, meal):
         return isinstance(name, str) and name in self.meals and meal in self.meals[name].when
 
-    def save(self):
-        write_saved(self.path, {
+    def plan_data(self):
+        return {
             "mains": self.mains, "extras": self.extras, "picks": self.picks, "got": self.got, "week": self.week,
             "people": self.people, "leave_out": self.leave_out, "items": self.items, "items_on": self.items_on,
-        })
+        }
+
+    def save(self):
+        write_saved(self.path, self.plan_data())
+
+    # backups ------------------------------------------------------------------
+    def backup_data(self):
+        return {"app": BACKUP_APP, "backup": BACKUP_FORMAT, "plan": self.plan_data(), "book": self.book_data()}
+
+    def back_up(self, path):
+        """Put the plan, favorites and recipes in one file."""
+        path = Path(path)
+        if path.resolve().parent == self.path.resolve().parent:
+            raise BackupError("The program keeps its own files in that folder. Pick another one, such as Documents.")
+        write_saved(path, self.backup_data())
+
+    def restore(self, data):
+        """Replace everything with what read_backup gave. Returns where a backup of what was here before is.
+        OSError if it can't be saved, and then everything stays as it was."""
+        name = "before-restore-" + datetime.now().strftime("%Y-%m-%d-%H%M%S")
+        kept, n = self.path.with_name(name + ".json"), 2
+        while kept.exists():
+            kept, n = self.path.with_name("%s-%d.json" % (name, n)), n + 1
+        write_saved(kept, self.backup_data())
+        before = read_backup(kept)
+        self.use(data["plan"], data["book"])
+        try:
+            self.save_book()
+            self.save()
+        except OSError:
+            self.use(before["plan"], before["book"])
+            try:
+                self.save_book()
+                self.save()
+            except OSError:
+                pass
+            raise
+        return kept
 
     # favorites and the user's own recipes ---------------------------------------
-    def load_book(self):
-        data = read_saved(self.book_path)
+    def load_book(self, data):
         saved = data.get("recipes")
         for r in saved if isinstance(saved, list) else []:
             r = good_recipe(r)
@@ -427,8 +502,11 @@ class Planner:
                 self.favorites.append(n)
         self.list_foods()
 
+    def book_data(self):
+        return {"favorites": self.favorites, "recipes": [m.data for m in self.own_meals()]}
+
     def save_book(self):
-        write_saved(self.book_path, {"favorites": self.favorites, "recipes": [m.data for m in self.own_meals()]})
+        write_saved(self.book_path, self.book_data())
 
     def list_foods(self):
         self.foods = sorted({i.name for m in self.meals.values() for i in m.ingredients if i.name}, key=str.lower)

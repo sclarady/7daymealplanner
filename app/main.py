@@ -7,17 +7,17 @@ import threading
 from datetime import date
 from pathlib import Path
 
-from PyQt5.QtCore import QStandardPaths, Qt, QTimer, QUrl, pyqtSignal
+from PyQt5.QtCore import QDir, QStandardPaths, Qt, QTimer, QUrl, pyqtSignal
 from PyQt5.QtGui import QColor, QDesktopServices, QFont, QIcon, QPainter, QPainterPath, QPalette, QPen, QTextDocument
 from PyQt5.QtPrintSupport import QPrintDialog, QPrinter
 from PyQt5.QtWidgets import (
-    QApplication, QButtonGroup, QCheckBox, QComboBox, QCompleter, QDialog, QFrame, QGridLayout, QHBoxLayout,
+    QApplication, QButtonGroup, QCheckBox, QComboBox, QCompleter, QDialog, QFileDialog, QFrame, QGridLayout, QHBoxLayout,
     QLabel, QLineEdit, QMenu, QMessageBox, QPlainTextEdit, QPushButton, QScrollArea, QSizePolicy, QSpinBox, QStackedWidget, QTextBrowser,
     QVBoxLayout, QWidget)
 
 from core import (
     DAYS, EXTRAS, LEAVE_OUT, LONGEST_NAME, MAINS, MAX_PICKS, MEALS, MOST_MINUTES, MOST_PEOPLE, MOST_SERVED, WRITTEN_FOR,
-    Planner, list_name, load_meals, words)
+    BackupError, Planner, list_name, load_meals, read_backup, words)
 from updates import PAGE as DOWNLOAD_PAGE, Updates
 from web import RecipeError, clean_link, get_recipe
 
@@ -406,7 +406,25 @@ def tell(parent, text):
     box = QMessageBox(QMessageBox.Information, APP_NAME, "", QMessageBox.Ok, parent)
     box.setTextFormat(Qt.PlainText)
     box.setText(text)
+    box.setTextInteractionFlags(Qt.TextSelectableByMouse)      # so the name of a file can be copied
     box.exec_()
+
+
+def choose_file(parent, title, name=""):
+    """Ask where to save a file, or which one to open when there is no name. Returns "" if the person cancels."""
+    d = QFileDialog(parent, title)
+    folder = QStandardPaths.writableLocation(QStandardPaths.DocumentsLocation)
+    d.setDirectory(folder if os.path.isdir(folder) else str(Path.home()))
+    d.setNameFilters(["Backups (*.json)", "All files (*)"])
+    if name:
+        d.setAcceptMode(QFileDialog.AcceptSave)
+        d.setDefaultSuffix("json")
+        d.selectFile(name)
+    else:
+        d.setFileMode(QFileDialog.ExistingFile)
+    chosen = d.selectedFiles()[0] if d.exec_() == QDialog.Accepted else ""
+    d.deleteLater()
+    return chosen
 
 
 def sure(parent, text, yes, no):
@@ -621,9 +639,9 @@ class LinkDialog(QDialog):
 
 
 class AboutDialog(QDialog):
-    """The version, and the choices for hearing about new ones."""
+    """The version, the choices for hearing about new ones, and backups."""
 
-    def __init__(self, updates, parent):
+    def __init__(self, updates, parent, back_up, restore):
         super().__init__(parent)
         self.updates = updates
         self.setWindowTitle("About")
@@ -644,11 +662,22 @@ class AboutDialog(QDialog):
         row = QHBoxLayout()
         self.check = button("Check now", self.look)
         self.get = button("Download", open_download_page, "go")
-        close = button("Close", self.accept)
-        for b in (self.check, self.get, close):
-            b.setAutoDefault(False)
         row.addWidget(self.check)
         row.addWidget(self.get)
+        row.addStretch()
+        box.addLayout(row)
+        box.addSpacing(10)
+        box.addWidget(label("Back up your meals", "h2"))
+        box.addWidget(label("Saves your plan, favorites and own recipes in one file. Use it to keep a spare copy or to "
+                            "move to another computer.", "soft", True))
+        row = QHBoxLayout()
+        save = button("Back up", lambda: back_up(self))
+        bring = button("Restore", lambda: restore(self))
+        close = button("Close", self.accept)
+        for b in (self.check, self.get, save, bring, close):
+            b.setAutoDefault(False)
+        row.addWidget(save)
+        row.addWidget(bring)
         row.addStretch()
         row.addWidget(close)
         box.addLayout(row)
@@ -757,12 +786,59 @@ class Window(QWidget):
         self.update_bar.hide()
 
     def show_about(self):
-        d = AboutDialog(self.updates, self)
+        d = AboutDialog(self.updates, self, self.back_up, self.restore)
         d.exec_()
         self.updates.checked.disconnect(d.answer)
         d.deleteLater()
         if not self.updates.on:
             self.update_bar.hide()
+
+    # backups -------------------------------------------------------------------
+    def back_up(self, parent):
+        path = choose_file(parent, "Back up", "%s %s.json" % (APP_NAME, date.today().isoformat()))
+        if not path:
+            return
+        try:
+            self.p.back_up(path)
+        except BackupError as err:
+            tell(parent, str(err))
+        except OSError as err:
+            tell(parent, "The backup could not be saved there. Try another folder.\n\n%s" % err)
+        else:
+            tell(parent, "Your plan, favorites and recipes are backed up in:\n\n%s" % QDir.toNativeSeparators(path))
+
+    def restore(self, parent):
+        path = choose_file(parent, "Restore")
+        if not path:
+            return
+        try:
+            data = read_backup(path)
+        except BackupError as err:
+            tell(parent, "%s Nothing was changed." % err)
+            return
+        if not sure(parent, 'Replace your plan, favorites and recipes with the ones in "%s"?\n\nA copy of what you have '
+                    "now will be kept." % os.path.basename(path), "Replace it", "Keep what I have"):
+            return
+        try:
+            kept = self.p.restore(data)
+        except OSError as err:
+            tell(parent, "The backup could not be restored, so your plan is still the way it was.\n\n%s" % err)
+            return
+        self.show_restored()
+        tell(parent, "Your backup is restored.\n\nWhat you had before is in this file. To go back to it, restore it the "
+             "same way:\n\n%s" % QDir.toNativeSeparators(str(kept)))
+
+    def show_restored(self):
+        if self.target:
+            self.stop_target()
+        self.people.blockSignals(True)
+        self.people.setValue(self.p.people)
+        self.people.blockSignals(False)
+        self.people_word.setText(self.people_text().split()[1])
+        self.fill_side()
+        self.refresh_ideas()
+        self.refresh_tray()
+        self.go_to(self.stack.currentIndex())
 
     def people_text(self):
         return "1 person" if self.p.people == 1 else "%d people" % self.p.people

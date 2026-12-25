@@ -1,4 +1,5 @@
 """Clicks through the real window. Pictures of each screen go in the shots folder."""
+import copy
 import faulthandler
 import random
 import sys
@@ -11,7 +12,7 @@ sys.path.insert(0, str(ROOT / "app"))
 from PyQt5.QtCore import Qt, QTimer
 from PyQt5.QtPrintSupport import QPrinter
 from PyQt5.QtTest import QTest
-from PyQt5.QtWidgets import QApplication, QCheckBox, QPushButton
+from PyQt5.QtWidgets import QApplication, QCheckBox, QDialogButtonBox, QFileDialog, QLineEdit, QPushButton
 
 import core
 import main
@@ -20,6 +21,7 @@ random.seed(4)
 SHOTS = ROOT / "shots"
 SHOTS.mkdir(exist_ok=True)
 app = main.make_app(sys.argv)
+app.setAttribute(Qt.AA_DontUseNativeDialogs)    # so the test can work the boxes for choosing a file
 meals = core.load_meals(ROOT / "app" / "meals.txt")
 saved = Path(tempfile.mkdtemp()) / "plan.json"
 w = main.Window(core.Planner(meals, saved))
@@ -378,6 +380,89 @@ click(named(w, "Write my own"))
 assert not w.p.name_taken("Half written")
 click(heart(w.saved_grid, "Tacos"))
 assert w.p.favorites == [MAC] and set(w.saved_buttons) == {MAC}
+
+# Back up, change everything, and restore.
+backup = Path(tempfile.mkdtemp()) / "my meals.json"
+junk = backup.with_name("junk.json")
+junk.write_text("not a backup")
+said = []
+
+
+def choose_file(name, then):
+    """Type a file name in the next box for choosing a file. then(dialog) handles the box that comes after it."""
+    def go(d):
+        assert isinstance(d, QFileDialog), d
+        said.append(d.selectedFiles())
+        d.findChild(QLineEdit).setText(str(name))
+        in_dialog(then)
+        click(d.findChild(QDialogButtonBox).buttons()[0])
+    return go
+
+
+def message(d):
+    said.append(d.text())
+    d.accept()
+
+
+def from_about(text, name, then, picture=None):
+    """Open About and click Back up or Restore."""
+    said.clear()
+
+    def go(d):
+        if picture:
+            shot(picture, d)
+        in_dialog(choose_file(name, then))
+        click(named(d, text))
+        assert QApplication.activeModalWidget() is d
+        d.accept()
+    in_dialog(go)
+    click(named(w, "About"))
+    assert not problems, problems
+
+
+def restore(answer):
+    def go(d):
+        said.append(d.text())
+        shot("18-restore", d)
+        if answer == "Replace it":
+            in_dialog(message)
+        click(named(d, answer))
+    return go
+
+
+def everything():
+    return copy.deepcopy((w.p.plan_data(), w.p.book_data()))
+
+
+from_about("Back up", backup.with_suffix(""), message, "17-about")     # the .json is added
+assert backup.exists() and main.QDir.toNativeSeparators(str(backup)) in said[-1], said
+assert said[0][0].endswith(".json") and "7 Day Meal Planner" in said[0][0], said
+saved_then = everything()
+w.p.clear_week()
+w.p.delete_recipe(MAC)
+w.people.setValue(2)
+w.p.leave_out = []
+w.p.remove_item("Venison")
+w.refresh_choices()
+w.save(True)
+changed = everything()
+from_about("Restore", junk, message)
+assert "not a backup" in said[-1] and "Nothing was changed" in said[-1] and everything() == changed, said
+from_about("Restore", backup, restore("Keep what I have"))
+assert everything() == changed and not list(saved.parent.glob("before-restore*"))
+w.choose_for("Monday", "Lunch")
+from_about("Restore", backup, restore("Replace it"))
+kept = list(saved.parent.glob("before-restore*"))
+assert everything() == saved_then != changed and len(kept) == 1 and str(kept[0]) in said[-1], said
+assert w.people.value() == 6 and "people" == w.people_word.text() and not w.target and not w.banner.isVisible()
+assert "Venison" in [c.text() for c in w.chips] and w.leave_button.text().endswith("(2)") and w.tray.isVisible()
+for page in (main.FAVORITES, main.WEEK, main.SHOP):
+    click(w.nav.button(page))
+    from_about("Restore", kept[0], restore("Replace it"))
+    from_about("Restore", backup, restore("Replace it"))
+    assert w.stack.currentIndex() == page and everything() == saved_then
+click(w.nav.button(main.FAVORITES))
+assert set(w.saved_buttons) == {MAC}
 
 # Everything still fits in the smallest window.
 w.resize(1080, 620)
