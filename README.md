@@ -121,3 +121,7 @@ The Windows installer is built on GitHub. Every push builds and tests both insta
 ## Contact
 
 Shawn M. Clarady, tuxsync@outlook.com
+
+## Support
+
+If this app helped you, you can [buy me a coffee on Ko-fi](https://ko-fi.com/sclarady).
