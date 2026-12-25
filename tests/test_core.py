@@ -268,6 +268,114 @@ class Plan(unittest.TestCase):
         m = core.Planner(MEALS_FILE, self.path).meals["Tacos (2)"]
         self.assertEqual((m.serves, m.minutes, m.when, m.link, m.time_text), (4, 0, ["Dinner"], "", ""))
 
+    def full_plan(self):
+        """A plan with something in every part of it."""
+        p = self.p
+        p.save_recipe(self.recipe(name="Mom\u2019s Jalape\u00f1o Chili \U0001f336"))
+        p.set_favorite("Tacos", True)
+        p.week["Monday"]["Dinner"], p.week["Friday"]["Lunch"] = "Mom\u2019s Jalape\u00f1o Chili \U0001f336", "Tacos"
+        p.picks, p.mains, p.extras, p.got, p.people = [("Dinner", "Chili")], ["chicken"], ["Rice"], ["onion"], 7
+        p.leave_out = ["seafood"]
+        p.add_item("Venison", "hamburger")
+        p.save(), p.save_book()
+        return p
+
+    def files(self):
+        return {f.name: f.read_bytes() for f in self.path.parent.iterdir()}
+
+    def test_backup_and_restore(self):
+        p = self.full_plan()
+        backup = self.path.parent.parent / "my backup.json"
+        p.back_up(backup)
+        other = core.Planner(MEALS_FILE, self.path.parent.parent / "other computer" / "plan.json")
+        other.save_recipe(self.recipe(name="Only Here"))
+        kept = other.restore(core.read_backup(backup))
+        again = core.Planner(MEALS_FILE, other.path)
+        for q in (other, again):
+            self.assertEqual((q.plan_data(), q.book_data(), q.foods), (p.plan_data(), p.book_data(), p.foods))
+        # What was there before is a backup too, so it can be brought back.
+        self.assertEqual(kept.parent, other.path.parent)
+        second = other.restore(core.read_backup(kept))
+        self.assertEqual((list(other.favorites), other.people, other.planned()), (["Only Here"], 4, []))
+        self.assertNotEqual(kept, second)
+        self.assertTrue(kept.exists() and second.exists())
+
+    def test_backup_from_windows_or_linux(self):
+        p = self.full_plan()
+        backup = self.path.parent.parent / "b.json"
+        p.back_up(backup)
+        text = backup.read_bytes().replace(b"\r\n", b"\n")
+        text.decode("ascii")
+        want = core.read_backup(backup)
+        for other in (text, text.replace(b"\n", b"\r\n"), b"\xef\xbb\xbf" + text):
+            backup.write_bytes(other)
+            self.assertEqual(core.read_backup(backup), want)
+
+    def test_bad_backups(self):
+        p = self.full_plan()
+        before = self.files()
+        backup = self.path.parent.parent / "b.json"
+        p.back_up(backup)
+        good = backup.read_bytes()
+
+        def changed(**more):
+            return json.dumps(dict(json.loads(good), **more)).encode()
+        for bad in (b"", good[:len(good) // 2], b"\xff\xfe\x00", b"[]", b"4", b"[" * 100000, before["plan.json"], before["recipes.json"],
+                    changed(app="other"), changed(plan=[]), changed(plan={}), changed(book=None), changed(book={}),
+                    changed(book={"favorites": [], "recipes": [{"name": 3}]}), changed(book={"favorites": [4], "recipes": []}),
+                    changed(backup="1"), changed(backup=True)):
+            backup.write_bytes(bad)
+            with self.assertRaises(core.BackupError, msg=bad[:60]):
+                core.read_backup(backup)
+        backup.write_bytes(changed(backup=core.BACKUP_FORMAT + 1))
+        with self.assertRaisesRegex(core.BackupError, "newer version"):
+            core.read_backup(backup)
+        for path in (backup.with_name("gone.json"), backup.parent):
+            with self.assertRaises(core.BackupError):
+                core.read_backup(path)
+        self.assertEqual(self.files(), before)
+
+    def test_restore_that_cannot_be_saved(self):
+        p = self.full_plan()
+        backup = self.path.parent.parent / "b.json"
+        core.Planner(MEALS_FILE, backup.parent / "empty" / "plan.json").back_up(backup)
+        new = core.read_backup(backup)
+        plan, book, before = p.plan_data(), p.book_data(), self.files()
+        real = core.write_saved
+        self.addCleanup(setattr, core, "write_saved", real)
+        for broken in ("before-restore", "recipes", "plan"):
+            failed = []
+
+            def write(path, data):
+                if path.name.startswith(broken) and not failed:
+                    failed.append(path)
+                    raise OSError("disk full")
+                real(path, data)
+            core.write_saved = write
+            with self.assertRaises(OSError):
+                p.restore(new)
+            self.assertTrue(failed)
+            self.assertEqual((p.plan_data(), p.book_data()), (plan, book), broken)
+            now = self.files()
+            self.assertEqual({n: now[n] for n in before}, before, broken)
+
+    def test_backup_leaves_other_files_alone(self):
+        p = self.full_plan()
+        before = self.files()
+        for name in ("recipes.json", "plan.json", "mine.json"):
+            with self.assertRaises(core.BackupError):
+                p.back_up(self.path.with_name(name))
+        self.assertEqual(self.files(), before)
+        folder = self.path.parent.parent / "usb"
+        folder.mkdir()
+        (folder / "b.tmp").write_text("mine")
+        p.back_up(folder / "b.json")
+        self.assertEqual((sorted(f.name for f in folder.iterdir()), (folder / "b.tmp").read_text()), (["b.json", "b.tmp"], "mine"))
+        (folder / "taken").mkdir()
+        with self.assertRaises(OSError):
+            p.back_up(folder / "taken")
+        self.assertEqual(sorted(f.name for f in folder.iterdir()), ["b.json", "b.tmp", "taken"])
+
     def test_aisles(self):
         for name, aisle in (("garlic", "Fruit and vegetables"), ("feta cheese", "Dairy and eggs"), ("tomato paste", core.OTHER_AISLE),
                             ("coconut milk", core.OTHER_AISLE), ("frozen spinach", "Frozen"), ("pork belly", "Meat and fish"),

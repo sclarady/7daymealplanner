@@ -15,6 +15,7 @@ Runs on **Linux Mint** (and Ubuntu, Kubuntu and Debian) and **Windows 10 and 11*
 - Lets you add your own items, such as venison used like hamburger.
 - Changes ingredient amounts to feed 1 to 20 people.
 - Prints recipes, the week and the shopping list.
+- Backs up your plan, favorites and recipes to one file, and brings them back.
 
 ## Install
 
@@ -65,14 +66,22 @@ Some sites do not let programs read their pages, and posts on Facebook or Pinter
 
 **Foods to leave out** is above the meal ideas. **Add your own item** is at the bottom of the list on the left.
 
+### Back up and restore
+
+Your plan saves by itself. To keep a spare copy, or to move to another computer:
+
+- **Back up:** click **About** at the top right, then **Back up**, and choose where to save the file. It holds your plan, favorites, own recipes, own items and foods to leave out.
+- **Restore:** click **About**, then **Restore**, and choose that file. It asks before it replaces anything, and it keeps a copy of what you had and tells you where.
+
+A backup made on Windows works on Linux, and the other way around.
+
 ## Good to know
 
 - The built-in recipes are written for 4 people. When you pick another number, the ingredient amounts change but the cooking steps do not. A note on the recipe reminds you.
 - Leaving out a food goes by ingredient names only, and by the wording in your own recipes. **For an allergy, always check the labels too.** Worcestershire sauce, for example, often contains anchovies.
-- Your plan saves by itself. To back it up, copy the file below. To start fresh, close the program and delete it.
-  - Linux: `~/.local/share/seven-day-meals/plan.json`
-  - Windows: `%LOCALAPPDATA%\seven-day-meals\plan.json`
-- Your favorites and recipes are in `recipes.json` in the same folder. Copy that one too. Starting a new week never changes it.
+- Your plan is in `plan.json`, and your favorites and recipes are in `recipes.json`. Starting a new week never changes your recipes. To start fresh, close the program and delete `plan.json`. Both are in this folder:
+  - Linux: `~/.local/share/seven-day-meals`
+  - Windows: `%LOCALAPPDATA%\seven-day-meals`
 
 ## Add meals to the built-in list
 
