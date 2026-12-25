@@ -22,7 +22,7 @@ from updates import PAGE as DOWNLOAD_PAGE, Updates
 from web import RecipeError, clean_link, get_recipe
 
 APP_NAME = "7 Day Meal Planner"
-VERSION = "1.4.1"
+VERSION = "1.5.0"
 HERE = Path(__file__).resolve().parent
 INK, SOFT, PINE, LINE, PAGE = "#1E2B26", "#55655D", "#1F5C4A", "#CBD8D0", "#EDF3EF"
 # Breakfast is yolk, lunch is greens, dinner is plum, everywhere in the app.
