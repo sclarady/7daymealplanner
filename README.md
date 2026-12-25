@@ -19,9 +19,11 @@ Runs on **Linux Mint** (and Ubuntu, Kubuntu and Debian) and **Windows 10 and 11*
 
 ## Install
 
+Get the newest version from the [7 Day Meal Planner website](https://sclarady.github.io/7daymealplanner/) or the [Releases page](https://github.com/sclarady/7daymealplanner/releases/latest).
+
 ### Linux
 
-1. Download the file ending in `.deb`.
+1. Download the file ending in `.deb` from the [Releases page](https://github.com/sclarady/7daymealplanner/releases/latest).
 2. Double-click it and choose **Install**.
 3. Open **7 Day Meal Planner** from the menu.
 
@@ -29,7 +31,7 @@ To remove it, right-click it in the Mint menu and choose **Uninstall**, or run `
 
 ### Windows
 
-1. Download the file ending in `-Setup.exe` and double-click it.
+1. Download the file ending in `-Setup.exe` from the [Releases page](https://github.com/sclarady/7daymealplanner/releases/latest) and double-click it.
 2. Windows may say **"Windows protected your PC."** This happens with new programs from small developers. Click **More info**, then **Run anyway**.
 3. Open **7 Day Meal Planner** from the Start menu.
 
