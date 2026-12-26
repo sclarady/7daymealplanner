@@ -19,7 +19,7 @@ from core import (
     DAYS, EXTRAS, LEAVE_OUT, LONGEST_NAME, MAINS, MAX_PICKS, MEALS, MOST_MINUTES, MOST_PEOPLE, MOST_SERVED, WRITTEN_FOR,
     BackupError, Planner, list_name, load_meals, read_backup, words)
 from updates import PAGE as DOWNLOAD_PAGE, Updates
-from web import RecipeError, clean_link, get_recipe
+from web import RecipeError, clean_link, get_recipe, read_copied
 
 APP_NAME = "7 Day Meal Planner"
 VERSION = "1.5.0"
@@ -560,7 +560,7 @@ class RecipeDialog(QDialog):
 
 class LinkDialog(QDialog):
     """Asks for a link and gets the recipe from that page."""
-    came = pyqtSignal(object, str)      # the recipe or None, and what went wrong
+    came = pyqtSignal(object, object)   # the recipe or None, and the RecipeError if it went wrong
 
     def __init__(self, parent):
         super().__init__(parent)
@@ -583,6 +583,25 @@ class LinkDialog(QDialog):
         box.addWidget(self.line)
         self.message = label("", "", True)
         box.addWidget(self.message)
+        self.copy_steps = QWidget()
+        copy = QVBoxLayout(self.copy_steps)
+        copy.setContentsMargins(0, 0, 0, 0)
+        copy.setSpacing(10)
+        copy.addWidget(label("You can still get it by copying the page yourself:", "h2", True))
+        for step in ("1. Click Open the page.",
+                     "2. On the page, hold Ctrl and press A, then hold Ctrl and press C. That copies all of it.",
+                     "3. Come back here and click Use what I copied."):
+            copy.addWidget(label(step, "", True))
+        row = QHBoxLayout()
+        self.open_page = button("Open the page", lambda: QDesktopServices.openUrl(QUrl(self.link)))
+        self.use = button("Use what I copied", self.use_copied, "go")
+        for b in (self.open_page, self.use):
+            b.setAutoDefault(False)
+            row.addWidget(b)
+        row.addStretch()
+        copy.addLayout(row)
+        self.copy_steps.hide()
+        box.addWidget(self.copy_steps)
         row = QHBoxLayout()
         self.write = button("Write it in myself", self.write_in)
         self.write.hide()
@@ -607,17 +626,18 @@ class LinkDialog(QDialog):
         self.get.setEnabled(False)
         self.line.setEnabled(False)
         self.write.hide()
+        self.copy_steps.hide()
         self.message.setText("Getting the recipe...")
         threading.Thread(target=self.work, args=(self.link,), daemon=True).start()
 
     def work(self, link):
         try:
-            answer = (get_recipe(link), "")
+            answer = (get_recipe(link), None)
         except RecipeError as err:
-            answer = (None, str(err))
+            answer = (None, err)
         except Exception as err:
             print("Recipe page: %r" % err, file=sys.stderr)
-            answer = (None, "The recipe on that page could not be read.")
+            answer = (None, RecipeError("The recipe on that page could not be read.", True))
         try:
             self.came.emit(*answer)
         except RuntimeError:
@@ -630,8 +650,20 @@ class LinkDialog(QDialog):
             return
         self.get.setEnabled(True)
         self.line.setEnabled(True)
-        self.message.setText(problem + " You can also copy the words from the page and paste them in yourself.")
+        self.message.setText(str(problem))
+        self.copy_steps.setVisible(problem.can_copy)
         self.write.show()
+        self.layout().activate()
+        self.adjustSize()               # make room for the steps
+
+    def use_copied(self):
+        copied = QApplication.clipboard().mimeData()
+        try:
+            self.recipe = dict(read_copied(copied.text(), copied.html(), self.link), link=self.link)
+        except RecipeError as err:
+            self.message.setText("%s Make sure you copied the whole page, then try again." % err)
+            return
+        self.accept()
 
     def write_in(self):
         self.recipe, self.write_it = {"link": self.link}, True
@@ -1314,6 +1346,8 @@ class Window(QWidget):
             note = "Copy the ingredients and steps from the page and paste them in."
         else:
             note = "Check that this looks right, then save it."
+            if not recipe["name"]:
+                note += " The name was not found, so type that in."
             if not recipe["serves"]:
                 note += " The page did not say how many people it feeds, so set that too."
             if not recipe["steps"]:

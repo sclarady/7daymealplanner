@@ -65,7 +65,7 @@ To plan just one meal, open **My week** and click an empty spot. Click a meal th
 
 Your recipes also show up in **Find meals** and go on the shopping list. Set **Feeds** to the number the recipe is written for so the amounts come out right.
 
-Some sites do not let programs read their pages, and posts on Facebook or Pinterest often have no recipe in them. For those, copy the words and paste them into **Write my own**.
+Some sites do not let programs read their pages, and posts on Facebook or Pinterest often have no recipe in them. Allrecipes is one of the sites that turns programs away. When that happens, the program shows you how to copy the page yourself: click **Open the page**, press **Ctrl+A** and then **Ctrl+C** on it, come back and click **Use what I copied**. The program picks the recipe out for you to check. If that does not work either, click **Write it in myself**.
 
 **Foods to leave out** is above the meal ideas. **Add your own item** is at the bottom of the list on the left.
 
