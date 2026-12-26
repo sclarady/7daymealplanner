@@ -9,7 +9,7 @@ from pathlib import Path
 faulthandler.enable()
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "app"))
-from PyQt5.QtCore import Qt, QTimer
+from PyQt5.QtCore import QMimeData, Qt, QTimer
 from PyQt5.QtPrintSupport import QPrinter
 from PyQt5.QtTest import QTest
 from PyQt5.QtWidgets import QApplication, QCheckBox, QDialogButtonBox, QFileDialog, QLineEdit, QPushButton
@@ -221,13 +221,24 @@ def web_link(d):
     assert "does not look like a link" in d.message.text()
 
     def refuse(link):
-        raise main.RecipeError("That site would not let the program read the page.")
+        raise main.RecipeError("That site does not let programs read its pages.", "mac" in link)
     main.get_recipe = refuse
+    d.line.setText("https://example.com/")
+    click(d.get)
+    QTest.qWait(200)
+    assert d.write.isVisible() and not d.copy_steps.isVisible()
     d.line.setText("https://example.com/mac")
     click(d.get)
     QTest.qWait(200)
-    assert "would not let" in d.message.text() and d.write.isVisible()
+    assert "does not let" in d.message.text() and d.write.isVisible() and d.copy_steps.isVisible()
     shot("10-from-the-web", d)
+    opened = []
+    main.QDesktopServices.openUrl = lambda url: opened.append(url.toString())
+    click(d.open_page)
+    assert opened == ["https://example.com/mac"]
+    QApplication.clipboard().setText("Nothing to cook here")
+    click(d.use)
+    assert "No recipe was found" in d.message.text() and d.isVisible() and d.copy_steps.isVisible()
     main.get_recipe = lambda link: dict(PAGE)
     in_dialog(check_recipe)
     click(d.get)
@@ -243,7 +254,35 @@ def check_recipe(d):
     click(d.save_button)
 
 
+def copy_page(d):
+    d.line.setText("https://example.com/mac")
+    click(d.get)
+    QTest.qWait(200)
+    page = QMimeData()
+    page.setText("Mac Bake\nServings:\n6\nIngredients\n1 lb macaroni\n2 cups milk\nDirections\nBoil.\nBake.\nNutrition Facts\n9")
+    page.setHtml("<h1>Mac Bake</h1>")
+    QApplication.clipboard().setMimeData(page)
+    in_dialog(check_copied)
+    click(d.use)
+
+
+def check_copied(d):
+    data = d.typed()
+    assert (data["name"], data["serves"], data["link"]) == ("Mac Bake", 6, "https://example.com/mac"), data
+    assert data["ingredients"] == ["1 lb macaroni", "2 cups milk"] and data["steps"] == ["Boil.", "Bake."], data
+    d.reject()
+
+
+def refuse_all(link):
+    raise main.RecipeError("That site does not let programs read its pages.", True)
+
+
 click(w.nav.button(main.FAVORITES))
+main.get_recipe = refuse_all
+in_dialog(copy_page)
+click(named(w, "Add from the web"))
+QTest.qWait(700)
+assert not problems, problems
 in_dialog(web_link)
 click(named(w, "Add from the web"))
 QTest.qWait(700)

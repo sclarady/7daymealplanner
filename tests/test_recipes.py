@@ -129,11 +129,86 @@ class Pages(unittest.TestCase):
 
     def test_page_problems(self):
         for problem, said in ((urllib.error.HTTPError("u", 404, "", {}, io.BytesIO()), "not found"),
-                              (urllib.error.HTTPError("u", 403, "", {}, io.BytesIO()), "would not let"),
+                              (urllib.error.HTTPError("u", 403, "", {}, io.BytesIO()), "does not let"),
+                              (urllib.error.HTTPError("u", 402, "", {}, io.BytesIO()), "does not let"),
                               (urllib.error.URLError("offline"), "internet"), (TimeoutError(), "internet")):
             with mock.patch("urllib.request.urlopen", side_effect=problem), mock.patch("builtins.print"):
                 with self.assertRaisesRegex(web.RecipeError, said):
                     web.fetch_page("https://a.com/caf\u00e9")
+
+    def test_front_page(self):
+        refused = urllib.error.HTTPError("u", 402, "", {}, io.BytesIO())
+        for link, said, can_copy in (("https://www.a.com/", "front page", False), ("https://www.a.com", "front page", False),
+                                     ("https://www.a.com/?p=12", "does not let", True), ("https://www.a.com/chili", "does not let", True)):
+            with mock.patch("urllib.request.urlopen", side_effect=refused):
+                with self.assertRaisesRegex(web.RecipeError, said) as caught:
+                    web.get_recipe(link)
+            self.assertEqual(caught.exception.can_copy, can_copy, link)
+        with mock.patch("urllib.request.urlopen", side_effect=TimeoutError()), mock.patch("builtins.print"):
+            with self.assertRaisesRegex(web.RecipeError, "internet"):
+                web.get_recipe("https://www.a.com/")
+
+
+COPIED = """Skip to content
+Dinners
+Easy Meatloaf
+4.7
+(9,512)
+Jump to recipe
+Prep Time:
+10 mins
+Cook Time:
+1 hr
+Total Time:
+1 hr 10 mins
+Servings:
+8
+Jump to Nutrition Facts
+Ingredients
+Keep Screen Awake
+1/2x
+1x2x
+Oops! Something went wrong. Our team is working on it.
+Original recipe (1X) yields 8 servings
+1 ½ pounds ground beef
+1 egg
+1 cup milk
+salt and pepper to taste
+
+Directions
+Step 1
+Preheat the oven to 350 degrees F.
+Dotdash Meredith Food Studios
+2. Mix it all and bake 1 hour.
+Nutrition Facts (per serving)
+372	Calories
+Reviews (7,000)
+Made this with 2 eggs. Great!
+"""
+
+
+class Copied(unittest.TestCase):
+    def test_whole_page(self):
+        want = {"name": "Easy Meatloaf", "ingredients": ["1 ½ pounds ground beef", "1 egg", "1 cup milk", "salt and pepper to taste"],
+                "steps": ["Preheat the oven to 350 degrees F.", "Mix it all and bake 1 hour."], "minutes": 70, "serves": 8, "when": []}
+        self.assertEqual(web.read_copied(COPIED, "", "https://a.com/recipe/16354/easy-meatloaf/"), want)
+        self.assertEqual(web.read_copied(COPIED.replace("\n", "\r\n"), "<h1 class='x'>Easy <b>Meatloaf</b></h1>"), want)
+
+    def test_article_before_the_recipe(self):
+        r = web.read_copied("Chili\nIngredients\nBeef: 80/20 is best.\n2 beans are fine.\nInstructions\nRead on.\nThe Best Chili\n"
+                            "Serves 4-6\nPrep: 10 minutes\nCook: 2 hours\nIngredients 1x2x3x\nUS Customary\nFor the pot:\n▢ 1 lb beef\n"
+                            "2\ncups beans\n1 onion\nInstructions\n1. Brown.\n2. Simmer.\nNotes\nFreezes well.", "", "https://a.com/best-chili-recipe/")
+        self.assertEqual(r, {"name": "The Best Chili", "ingredients": ["For the pot:", "1 lb beef", "2 cups beans", "1 onion"],
+                             "steps": ["Brown.", "Simmer."], "minutes": 130, "serves": 4, "when": []})
+
+    def test_little_to_go_on(self):
+        r = web.read_copied("Ingredients\n1 egg\n1 cup milk")
+        self.assertEqual((r["name"], r["ingredients"], r["steps"], r["minutes"], r["serves"]), ("", ["1 egg", "1 cup milk"], [], 0, 0))
+
+    def test_no_recipe(self):
+        for text in ("", "https://a.com/chili", "Ingredients\nDirections", "Ingredients\nLove\nMethod\nCook"):
+            with self.assertRaisesRegex(web.RecipeError, "No recipe was found"):
+                web.read_copied(text)
 
 
 if __name__ == "__main__":
