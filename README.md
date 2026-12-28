@@ -2,7 +2,7 @@
 
 Pick the food you have, get meal ideas, and plan breakfast, lunch and dinner for the week. It makes the shopping list for you.
 
-Runs on **Linux Mint** (and Ubuntu, Kubuntu and Debian) and **Windows 10 and 11**. It works without internet (only adding a recipe from the web and the check for a new version use it) and comes with 162 meal ideas, each with a simple recipe.
+Runs on **Linux Mint** (and Ubuntu, Kubuntu and Debian) and **Windows 10 and 11**. It works without internet (only adding a recipe from the web and the check for a new version use it) and comes with 162 meal ideas, each with a simple recipe. Found a recipe online you want to keep? You can add it to the planner.
 
 ## What it does
 
