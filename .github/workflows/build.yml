@@ -114,6 +114,7 @@ jobs:
           /usr/bin/python3 tests/test_core.py
           /usr/bin/python3 tests/test_recipes.py
           /usr/bin/python3 tests/test_updates.py
+          /usr/bin/python3 tests/test_update_now.py
           /usr/bin/python3 tests/test_online.py
           xvfb-run -a -s "-screen 0 1400x900x24" /usr/bin/python3 tests/test_ui.py
       - uses: actions/upload-artifact@v4

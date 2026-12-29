@@ -18,11 +18,12 @@ from PyQt5.QtWidgets import (
 from core import (
     DAYS, EXTRAS, LEAVE_OUT, LONGEST_NAME, MAINS, MAX_PICKS, MEALS, MOST_MINUTES, MOST_PEOPLE, MOST_SERVED, WRITTEN_FOR,
     BackupError, Planner, list_name, load_meals, read_backup, words)
+import update_now
 from updates import PAGE as DOWNLOAD_PAGE, Updates
 from web import RecipeError, clean_link, get_recipe, read_copied
 
 APP_NAME = "7 Day Meal Planner"
-VERSION = "1.5.1"
+VERSION = "1.5.2"
 HERE = Path(__file__).resolve().parent
 INK, SOFT, PINE, LINE, PAGE = "#1E2B26", "#55655D", "#1F5C4A", "#CBD8D0", "#EDF3EF"
 # Breakfast is yolk, lunch is greens, dinner is plum, everywhere in the app.
@@ -693,7 +694,7 @@ class AboutDialog(QDialog):
         box.addWidget(self.status)
         row = QHBoxLayout()
         self.check = button("Check now", self.look)
-        self.get = button("Download", open_download_page, "go")
+        self.get = button(update_now.label(), lambda: get_update(self), "go")
         row.addWidget(self.check)
         row.addWidget(self.get)
         row.addStretch()
@@ -734,8 +735,12 @@ class AboutDialog(QDialog):
             self.status.setText("You have the newest version.")
 
 
-def open_download_page():
-    QDesktopServices.openUrl(QUrl(DOWNLOAD_PAGE))
+def get_update(parent):
+    """Installs the new version, or opens its page where that can't be done from here (Windows)."""
+    if update_now.can_install():
+        update_now.run(parent, VERSION)
+    else:
+        QDesktopServices.openUrl(QUrl(DOWNLOAD_PAGE))
 
 
 class Window(QWidget):
@@ -802,7 +807,7 @@ class Window(QWidget):
         self.update_text = label("", "h2")
         row.addWidget(self.update_text, 1)
         row.addWidget(button("Skip this version", self.skip_update))
-        row.addWidget(button("Download", open_download_page, "go"))
+        row.addWidget(button(update_now.label(), lambda: get_update(self), "go"))
         box.addWidget(inside)
         self.update_bar.hide()
         return self.update_bar

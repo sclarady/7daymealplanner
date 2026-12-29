@@ -40,7 +40,7 @@ To remove it, open **Settings**, then **Apps**, and uninstall it there.
 
 ### Updating
 
-The program asks GitHub once a day if there is a newer version and tells you if there is. It never installs anything by itself, and nothing about you or your meals is sent. To check right away, or to turn this off, click **About** at the top right.
+The program asks GitHub once a day if there is a newer version and tells you if there is. On Linux, click **Update now** and it downloads the new version, checks it, asks for your password and installs it. Nothing is installed until you click it. On Windows, **Download** opens the page with the new installer. Nothing about you or your meals is sent. To check right away, or to turn this off, click **About** at the top right.
 
 To update, install the newer version over the old one. Your plan stays.
 
@@ -117,6 +117,7 @@ python3 app/main.py                   # run without installing
 python3 tests/test_core.py            # test the planning rules
 python3 tests/test_recipes.py         # test reading recipes
 python3 tests/test_updates.py         # test the check for a new version
+python3 tests/test_update_now.py      # test Update now
 python3 tests/test_online.py          # test connecting to web sites
 python3 tests/test_ui.py              # click through the window
 sh packaging/linux/build-deb.sh       # build the .deb into the out folder
