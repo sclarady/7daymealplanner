@@ -33,6 +33,10 @@ jobs:
         run: |
           ./tests/forget-certificates.ps1
           python tests/check_new_windows.py
+      - name: Put the certificates back
+        if: always()
+        shell: pwsh
+        run: ./tests/restore-certificates.ps1
       - name: Click through the window
         timeout-minutes: 5
         env:
@@ -90,6 +94,10 @@ jobs:
           if (Test-Path "$dir\7DayMealPlanner.exe") { throw 'Uninstall left the app behind' }
           if (-not (Test-Path "$data\plan.json")) { throw 'Uninstall deleted the saved plan' }
           'Installed, started, closed, updated and removed.'
+      - name: Put the certificates back
+        if: always()
+        shell: pwsh
+        run: ./tests/restore-certificates.ps1
       - uses: actions/upload-artifact@v4
         with:
           name: windows-installer
